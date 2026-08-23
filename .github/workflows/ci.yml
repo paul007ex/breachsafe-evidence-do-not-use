@@ -47,6 +47,13 @@ jobs:
           test -z "$(go list -deps ./... | grep '^github.com/locktivity/epack' || true)"
           test -z "$(find . -path ./archive -prune -o -type f \
             \( -name '*.py' -o -name pyproject.toml -o -name uv.lock \) -print)"
+          process_exec="$(rg -l '"os/exec"' cmd internal \
+            --glob '*.go' --glob '!**/*_test.go' --glob '!**/testdata/**')"
+          test "$process_exec" = "internal/epackcli/epackcli.go"
+          test -z "$(rg -l '"net/http"' cmd internal \
+            --glob '*.go' --glob '!**/*_test.go' --glob '!**/testdata/**' || true)"
+          test -z "$(rg -l --glob '*.go' --glob '!**/*_test.go' --glob '!**/testdata/**' \
+            -- '(--force|--no-redact|insecure-skip)' internal/epackcli || true)"
 
       - name: Check formatting
         run: |
@@ -69,6 +76,9 @@ jobs:
           discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./... | \
             grep -Ec '^(Test|Fuzz)')"
           test "$discovered" -ge 8
+          epack_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./internal/epackcli | \
+            grep -Ec '^(Test|Fuzz)')"
+          test "$epack_discovered" -ge 15
           go test -mod=readonly -count=1 -json ./... | tee test-results.json
           test "$(grep -c '"Action":"pass"' test-results.json)" -gt 0
           ! grep -q '"Action":"skip"' test-results.json
@@ -77,9 +87,11 @@ jobs:
         run: go test -mod=readonly -race -count=1 ./...
 
       - name: Run real fuzz smoke
-        run: >-
-          go test -mod=readonly ./internal/cli -run '^$'
-          -fuzz '^FuzzExecute$' -fuzztime=10s
+        run: |
+          go test -mod=readonly ./internal/cli -run '^$' \
+            -fuzz '^FuzzExecute$' -fuzztime=10s
+          go test -mod=readonly ./internal/epackcli -run '^$' \
+            -fuzz '^FuzzDecodeVersionResult$' -fuzztime=10s
 
       - name: Verify version contract without launching ePack
         run: |

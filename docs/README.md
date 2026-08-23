@@ -2,8 +2,9 @@
 # BreachSAFE Evidence documentation
 
 This index separates accepted architecture, verified compatibility observations, delivery
-requirements, and contributor policy. No end-user tutorial or product command reference exists
-because the help/version-only Go foundation does not yet seal packs or render reports.
+requirements, and contributor policy. No end-user tutorial or product sealer command reference
+exists because the contained process seam is not yet wired to admission and publication, and the
+product does not yet render reports.
 
 ## Contents
 
@@ -51,7 +52,7 @@ because the help/version-only Go foundation does not yet seal packs or render re
 | Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
 | Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
-| Go repository foundation and upstream pins | Implemented; no pack behavior | Issues #18 and #6 |
+| Go foundation, upstream pins, and contained core process seam | Implemented internally; no user sealer command | Issues #18, #6, and #8 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |

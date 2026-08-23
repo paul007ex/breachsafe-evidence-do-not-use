@@ -110,6 +110,15 @@ The `--file` grammar is `source:destination`; the left side is a source path, no
 There is no `epack pack` command in v0.3.0. The coordinator must construct fixed argv directly with
 `os/exec`, never through a shell. Caller data cannot select flags or standard destination paths.
 
+The issue #8 process seam freezes machine mode as `--json --ci --no-color`; build and verify also
+use `--quiet`, and verification adds only `--integrity-only`. Version output must match the approved
+platform digest, size, version, commit, Go version, build date, OS/architecture, and
+`components_enabled: false`. Build accepts only the private fixed input names above and a fixed
+staging output name. Its exact `{path, stream}` response is checked. The strict verification
+response must report three verified artifacts, no attestations or error fields, the requested
+stream, and a valid semantic pack digest. Unknown or trailing JSON is protocol drift and fails
+closed. `inspect` remains independent acceptance evidence, not part of the product decision path.
+
 ## Observed artifacts and pack
 
 The real QuReddy artifact had these properties:

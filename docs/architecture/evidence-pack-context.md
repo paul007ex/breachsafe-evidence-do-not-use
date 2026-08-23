@@ -147,7 +147,7 @@ accepted governed correlation attestation.
 | Evidence Pack format | Pinned Evidence Pack Draft and vectors | External | Snapshot and vector ledger |
 | Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
 | Artifact roles and limits | `internal/compose` | Planned M0 | Boundary and one-unit-over tests |
-| Child-process contract | `internal/epackcli` | Planned M0 | Version, argv, env, cancellation, diagnostics, exit tests |
+| Child-process contract | `internal/epackcli` | Implemented M0 slice; not yet wired | Version, argv, env, cancellation, diagnostics, exit tests |
 | Publication | `internal/publish` | Planned M0 | Failure cleanup and no-clobber tests |
 | Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
 | PDF bytes | selected Go renderer | Candidate not accepted | Rendered images, text, metadata, Unicode, pagination |
@@ -184,7 +184,10 @@ internal/compose/
   model.go
   service.go
 internal/epackcli/
-  client.go
+  epackcli.go
+  errors.go
+  output.go
+  pins.go
 internal/publish/
   noreplace.go
 internal/version/
@@ -197,9 +200,10 @@ go.mod
 go.sum
 ```
 
-This is a dependency map, not a file quota. Issue #18 creates only the foundation files exercised by
-help, version, build, tests, or gates. Issue #8 adds the first sealer vertical slice. `internal/report`
-and `internal/pdf` arrive only with M1 behavior. Do not create empty packages, generic service/
+This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
+help, version, build, tests, or gates. Issue #8 first contains the pinned process contract, then
+wires it through admission and publication before claiming a vertical sealer. `internal/report` and
+`internal/pdf` arrive only with M1 behavior. Do not create empty packages, generic service/
 repository/controller layers, a workspace abstraction, or speculative interfaces.
 
 Dependency direction:
