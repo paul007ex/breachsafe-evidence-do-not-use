@@ -79,15 +79,17 @@ interoperability verifier.
 ## Current state
 
 ADR 0002 and the GitHub milestone graph define the selected design. The CLI still exposes only
-help/version behavior. The internal issue #8 process seam now admits only the four compiled
-official-core identities, freezes fixed build/verify argv and environment, bounds diagnostics,
-honors caller cancellation, and validates strict machine results. It is not yet wired to artifact
-admission or publication, so no user-visible sealer command is claimed. Machine-readable locks pin
-the official components-disabled ePack v0.3.0 artifacts, signed provenance, Apache attribution
-bytes, and the complete Draft candidate/vector allowlist. No upstream binary or implementation
-source is checked in, and no runtime downloader exists. The inherited scaffold remains retired
-under a non-runtime archive. The Go PDF renderer remains a separate, evidence-gated dependency
-choice under issue #5.
+help/version behavior. The internal issue #8 process seam admits only the four compiled official-
+core identities, freezes fixed build/verify argv and environment, bounds diagnostics, honors caller
+cancellation, and validates strict machine results. The issue #3 admission slice independently
+opens each exact CBOM, OSCAL, and PDF source once, enforces the accepted role/path/byte/digest
+contract, and creates deterministic private copies without replacing an existing path. These two
+slices are not yet coordinated with verified publication, so no user-visible sealer command is
+claimed. Machine-readable locks pin the official components-disabled ePack v0.3.0 artifacts,
+signed provenance, Apache attribution bytes, and the complete Draft candidate/vector allowlist. No
+upstream binary or implementation source is checked in, and no runtime downloader exists. The
+inherited scaffold remains retired under a non-runtime archive. The Go PDF renderer remains a
+separate, evidence-gated dependency choice under issue #5.
 
 The minimum local gates are:
 

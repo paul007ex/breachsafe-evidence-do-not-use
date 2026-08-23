@@ -2,7 +2,7 @@
 # Evidence compiler context and package graph
 
 - **Date:** 2026-08-22
-- **State:** ADR 0002 accepted; M0 implementation pending
+- **State:** ADR 0002 accepted; M0 admission and process slices implemented internally, not wired
 - **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Navigation:** [Documentation index](../README.md)
@@ -146,7 +146,7 @@ accepted governed correlation attestation.
 |---|---|---|---|
 | Evidence Pack format | Pinned Evidence Pack Draft and vectors | External | Snapshot and vector ledger |
 | Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
-| Artifact roles and limits | `internal/compose` | Planned M0 | Boundary and one-unit-over tests |
+| Artifact roles and limits | `internal/compose` | Implemented M0 slice; not yet wired | Descriptor-swap, special-file, exact-boundary, one-unit-over, digest, and cleanup tests |
 | Child-process contract | `internal/epackcli` | Implemented M0 slice; not yet wired | Version, argv, env, cancellation, diagnostics, exit tests |
 | Publication | `internal/publish` | Planned M0 | Failure cleanup and no-clobber tests |
 | Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
@@ -181,7 +181,10 @@ M0 starts as one vertical slice:
 cmd/breachsafe-evidence/
   main.go
 internal/compose/
+  errors.go
   model.go
+  open_unix.go
+  open_unsupported.go
   service.go
 internal/epackcli/
   epackcli.go
@@ -201,10 +204,11 @@ go.sum
 ```
 
 This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
-help, version, build, tests, or gates. Issue #8 first contains the pinned process contract, then
-wires it through admission and publication before claiming a vertical sealer. `internal/report` and
-`internal/pdf` arrive only with M1 behavior. Do not create empty packages, generic service/
-repository/controller layers, a workspace abstraction, or speculative interfaces.
+help, version, build, tests, or gates. Issue #8 contains the pinned process contract; issue #3 owns
+the artifact-admission slice and the later coordination and publication hardening needed before a
+vertical sealer can be claimed. `internal/report` and `internal/pdf` arrive only with M1 behavior.
+Do not create empty packages, generic service/repository/controller layers, a workspace
+abstraction, or speculative interfaces.
 
 Dependency direction:
 

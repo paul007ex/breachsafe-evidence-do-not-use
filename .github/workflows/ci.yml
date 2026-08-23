@@ -40,7 +40,9 @@ jobs:
 
       - name: Enforce foundation boundary
         run: |
-          test "$(go list -m all | wc -l | tr -d ' ')" -eq 1
+          test "$(go list -m all | wc -l | tr -d ' ')" -eq 2
+          test "$(go list -m -f '{{if not .Main}}{{.Path}}@{{.Version}}{{end}}' all | \
+            sed '/^$/d')" = "golang.org/x/sys@v0.46.0"
           test ! -e go.work
           test ! -d vendor
           test -z "$(go mod edit -json | jq -r '.Replace[]?')"
@@ -79,7 +81,10 @@ jobs:
           test "$discovered" -ge 8
           epack_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./internal/epackcli | \
             grep -Ec '^(Test|Fuzz)')"
-          test "$epack_discovered" -ge 15
+          test "$epack_discovered" -ge 18
+          compose_discovered="$(go test -mod=readonly -list '^Test' ./internal/compose | \
+            grep -Ec '^Test')"
+          test "$compose_discovered" -ge 16
           go test -mod=readonly -count=1 -json ./... | tee test-results.json
           test "$(grep -c '"Action":"pass"' test-results.json)" -gt 0
           ! grep -q '"Action":"skip"' test-results.json

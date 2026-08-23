@@ -29,7 +29,8 @@ fuzz:
 
 verify:
     go mod verify
-    test "$(go list -m all | wc -l | tr -d ' ')" -eq 1
+    test "$(go list -m all | wc -l | tr -d ' ')" -eq 2
+    test "$(go list -m all | sed -n '2p')" = "golang.org/x/sys v0.46.0"
     test ! -e go.work
     test ! -d vendor
 

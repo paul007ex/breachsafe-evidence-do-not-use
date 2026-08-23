@@ -174,11 +174,24 @@ func newWithIdentity(ctx context.Context, config Config, expected Identity) (*Cl
 // Layout returns the fixed private input names and staging output path. Callers may populate these
 // paths only with coordinator-owned copies; caller paths never enter ePack argv.
 func (c *Client) Layout() Layout {
+	return fixedLayout(c.workingDir)
+}
+
+// IsFixed reports whether the layout contains only the fixed paths derived from its private input
+// directory. It lets the composition gate reject any layout that diverges from that path contract.
+func (l Layout) IsFixed() bool {
+	if !filepath.IsAbs(l.CBOM) {
+		return false
+	}
+	return l == fixedLayout(filepath.Dir(l.CBOM))
+}
+
+func fixedLayout(workingDir string) Layout {
 	return Layout{
-		CBOM:        filepath.Join(c.workingDir, cbomInputName),
-		OSCAL:       filepath.Join(c.workingDir, oscalInputName),
-		Report:      filepath.Join(c.workingDir, reportInputName),
-		StagingPack: filepath.Join(c.workingDir, stagingPackName),
+		CBOM:        filepath.Join(workingDir, cbomInputName),
+		OSCAL:       filepath.Join(workingDir, oscalInputName),
+		Report:      filepath.Join(workingDir, reportInputName),
+		StagingPack: filepath.Join(workingDir, stagingPackName),
 	}
 }
 
