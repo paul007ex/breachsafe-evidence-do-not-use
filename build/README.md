@@ -76,7 +76,9 @@ native version contracts under the hardened policy, proves that `/bin/sh` is abs
 an image SBOM. OCI export uses Buildx v0.36.1 through pinned setup action v4.3.0 and BuildKit v0.32.2
 at multi-platform digest
 `sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8` with the builder
-container network disabled. The job neither uploads nor pushes the image.
+container network disabled. CI inspects the exact OCI layers directly, then independently loads the
+same Dockerfile, context, and build arguments for runtime checks because Docker Engine OCI import is
+not portable across runners. The job neither uploads nor pushes the image.
 
 The image contract is:
 

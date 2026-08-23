@@ -494,12 +494,8 @@ jobs:
           BUILD_COMMIT: ${{ github.sha }}
           BUILD_VERSION: 0.0.0-ci
         run: |
-          loaded="$(docker load --input "$CONTAINER_OCI")"
-          image_id="$(sed -n 's/^Loaded image ID: //p' <<<"$loaded")"
-          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
           image_ref=breachsafe-evidence:ci-unpublished
-          docker tag "$image_id" "$image_ref"
-
+          source_date_epoch="$(git show -s --format=%ct "$BUILD_COMMIT")"
           core_version="$(jq -r '.version' build/epack-core.lock.json)"
           core_commit="$(jq -r '.source.commit' build/epack-core.lock.json)"
           core_sha256="$(jq -r \
@@ -509,6 +505,17 @@ jobs:
             '.artifacts[] | select(.goos == "linux" and .goarch == "amd64") | .size' \
             build/epack-core.lock.json)"
           spec_commit="$(jq -r '.evidence_pack_spec_commit' build/epack-core.lock.json)"
+
+          docker buildx build --no-cache --platform linux/amd64 \
+            --provenance=false --sbom=false --load --tag "$image_ref" \
+            --build-arg "SOURCE_DATE_EPOCH=$source_date_epoch" \
+            --build-arg "BUILD_COMMIT=$BUILD_COMMIT" \
+            --build-arg "BUILD_VERSION=$BUILD_VERSION" \
+            --build-arg "EPACK_CORE_VERSION=$core_version" \
+            --build-arg "EPACK_CORE_COMMIT=$core_commit" \
+            --build-arg "EPACK_CORE_SHA256=$core_sha256" \
+            --build-arg "EVIDENCE_PACK_SPEC_COMMIT=$spec_commit" \
+            --file build/container/Dockerfile "$CONTAINER_CONTEXT"
 
           docker image inspect "$image_ref" | jq -e \
             --arg commit "$BUILD_COMMIT" \
