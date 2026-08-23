@@ -2,7 +2,7 @@
 # Evidence compiler context and package graph
 
 - **Date:** 2026-08-22
-- **State:** ADR 0002 accepted; M0 admission and process slices implemented internally, not wired
+- **State:** ADR 0002 accepted; M0 admission, process, and publication slices implemented, not wired
 - **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Navigation:** [Documentation index](../README.md)
@@ -148,7 +148,7 @@ accepted governed correlation attestation.
 | Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
 | Artifact roles and limits | `internal/compose` | Implemented M0 slice; not yet wired | Descriptor-swap, special-file, exact-boundary, one-unit-over, digest, and cleanup tests |
 | Child-process contract | `internal/epackcli` | Implemented M0 slice; not yet wired | Version, argv, env, cancellation, diagnostics, exit tests |
-| Publication | `internal/publish` | Planned M0 | Failure cleanup and no-clobber tests |
+| Publication | `internal/publish` | Implemented M0 slice; not yet wired | Kernel collision, concurrency, cross-device, staging-policy, and hardened-container tests |
 | Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
 | PDF bytes | selected Go renderer | Candidate not accepted | Rendered images, text, metadata, Unicode, pagination |
 | CBOM and producer JSON | QuReddy or another producer | Outside | Exact digest and producer provenance |
@@ -192,7 +192,12 @@ internal/epackcli/
   output.go
   pins.go
 internal/publish/
-  noreplace.go
+  errors.go
+  publish.go
+  rename_darwin.go
+  rename_errors_unix.go
+  rename_linux.go
+  rename_unsupported.go
 internal/version/
   version.go
 build/
@@ -205,10 +210,10 @@ go.sum
 
 This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
 help, version, build, tests, or gates. Issue #8 contains the pinned process contract; issue #3 owns
-the artifact-admission slice and the later coordination and publication hardening needed before a
-vertical sealer can be claimed. `internal/report` and `internal/pdf` arrive only with M1 behavior.
-Do not create empty packages, generic service/repository/controller layers, a workspace
-abstraction, or speculative interfaces.
+the independently implemented artifact-admission and atomic-publication slices plus the later
+coordination and remaining hardening needed before a vertical sealer can be claimed.
+`internal/report` and `internal/pdf` arrive only with M1 behavior. Do not create empty packages,
+generic service/repository/controller layers, a workspace abstraction, or speculative interfaces.
 
 Dependency direction:
 

@@ -85,6 +85,9 @@ jobs:
           compose_discovered="$(go test -mod=readonly -list '^Test' ./internal/compose | \
             grep -Ec '^Test')"
           test "$compose_discovered" -ge 16
+          publish_discovered="$(go test -mod=readonly -list '^Test' ./internal/publish | \
+            grep -Ec '^Test')"
+          test "$publish_discovered" -ge 12
           go test -mod=readonly -count=1 -json ./... | tee test-results.json
           test "$(grep -c '"Action":"pass"' test-results.json)" -gt 0
           ! grep -q '"Action":"skip"' test-results.json

@@ -227,6 +227,24 @@ The active graph is exactly two modules, the dependency checksum is locked in `g
 Authors BSD license is redistribution-compatible, `go mod verify` passes, and `govulncheck` reports
 no known reachable vulnerability.
 
+Issue #3 separately pressure-tested and accepted the atomic-publication subset on 2026-08-23:
+
+| Publication property | Accepted M0 value |
+| --- | ---: |
+| One staging or destination path | 4,096 UTF-8 bytes |
+| Staging-directory exposure | no group or world mode bits |
+| Staging-pack shape | non-empty regular file, exact mode 0600 |
+| Existing destination | preserve every entry type; fail with collision |
+| Cross-filesystem attempt | preserve staging; create no destination; fail with `EXDEV` |
+
+Darwin uses `renameatx_np(..., RENAME_EXCL)` and Linux uses
+`renameat2(..., RENAME_NOREPLACE)`. The already admitted `x/sys` module supplies both operations.
+There is no absence precheck, `os.Rename`, copy, or hard-link fallback; every unsupported platform
+fails with a stable code. Thirty-two concurrent contenders produced exactly one winner, and an
+actual Linux `/tmp`-to-`/dev/shm` attempt failed closed across filesystems. The selected operation is
+namespace-atomic. Crash-durability and file/directory sync policy remain explicit work for the later
+attempt coordinator and are not implied by this slice.
+
 The coordinator enforces byte, count, diagnostic, deadline, and publication limits. The supported
 container or host launcher enforces CPU, memory, PID, filesystem, capability, and network limits.
 Documentation and receipts must identify which layer enforced each limit.
