@@ -16,7 +16,7 @@
 - [Pinned runtime identity](#pinned-runtime-identity)
 - [Selected command boundary](#selected-command-boundary)
 - [Observed artifacts and pack](#observed-artifacts-and-pack)
-- [Hardened container observation](#hardened-container-observation)
+- [Unpublished scratch image](#unpublished-scratch-image)
 - [Command behavior](#command-behavior)
 - [Direct Go API fallback](#direct-go-api-fallback)
 - [Full component platform qualification](#full-component-platform-qualification)
@@ -67,9 +67,12 @@ was exercised for Darwin arm64 and both Linux architectures; Darwin amd64 remain
 case for issue #10. Every exercised core reported Go 1.26.0, the expected source commit, and
 `components_enabled: false`.
 
-The upstream release publishes no SBOM asset. The downstream release/container SBOM must therefore
-identify the admitted core executable and its Apache attribution explicitly; it must not imply that
-the upstream binary's full module inventory was independently supplied by Locktivity.
+The upstream release publishes no SBOM or compiled-dependency attribution asset. A binary-mode
+inventory observed 81 Go modules in the official core, while many license fields remained empty.
+Identifying the admitted executable and including ePack's top-level Apache files is necessary but
+does not prove complete dependency attribution. Issue
+[#32](https://github.com/paul007ex/breachsafe-evidence/issues/32) blocks redistribution until that
+set is complete and reviewed.
 
 [`build/epack-core.lock.json`](../../build/epack-core.lock.json) and the
 [Draft/vector lock](../../build/evidence-pack-spec.lock.json) are authoritative for supported build
@@ -173,29 +176,40 @@ Official `diff` reported all three artifacts unchanged, and official extraction 
 artifact byte sequence unchanged. The product result and later receipt must therefore record the
 semantic digest and exact file SHA-256 separately; neither is a synonym for the other.
 
-## Hardened container observation
+## Unpublished scratch image
 
-The official Linux arm64 core built and verified the same pack inside an Alpine pressure-test image
-pinned by image digest. The process ran with:
+Issue #10 selected a copy-only `scratch` OCI image over distroless-static and a generic host archive.
+The target-specific build context is assembled only from a checksummed coordinator release, an
+already-qualified official core, exact attribution files, and an empty output seed. The resulting
+root filesystem contains four layers and this closed tree:
 
-- a numeric non-root user;
-- `--network none`;
-- a read-only root filesystem;
-- all Linux capabilities dropped;
-- `no-new-privileges`;
-- bounded PIDs, CPU, and memory;
-- read-only artifact and executable mounts; and
-- one writable output mount.
+```text
+/opt/breachsafe/bin/breachsafe-evidence  root:root 0555
+/opt/breachsafe/bin/epack-core           root:root 0555
+/licenses/breachsafe/{LICENSE,NOTICE}    root:root 0444
+/licenses/epack/{LICENSE,NOTICE}         root:root 0444
+/output                                  65532:65532 0700, empty
+```
 
-The official core reported v0.3.0, the expected commit, and `components_enabled: false`. A production
-image remains planned. Its final stage should contain no shell or package manager and must not expose
-a Docker socket.
+The OCI configuration fixes numeric user `65532:65532`, entrypoint
+`/opt/breachsafe/bin/breachsafe-evidence`, command `seal`, stop signal `SIGTERM`, and only the
+`/output` volume. There is no base distribution, shell, package manager, runtime fetch, or container
+socket. Two no-cache OCI exports with fixed timestamps were byte-identical.
 
-The composed internal coordinator path was then repeated with the pinned Linux arm64 core under the
-same non-root/network/filesystem/capability/resource shape using a pinned Go 1.26.6 image. It admitted
-the read-only real inputs, officially built and verified, atomically published to the only writable
-mount, removed its private attempt directory, and produced a pack that the Darwin core independently
-verified and extracted byte-for-byte.
+The exact real CBOM, Mint OSCAL, and PDF sealed in Linux arm64 and emulated Linux amd64 instances
+with a read-only root filesystem and `/inputs`, no network, all capabilities dropped,
+`no-new-privileges`, bounded PIDs/CPU/memory, and only `/output` writable. Independent Darwin
+official verify and extraction preserved the semantic pack digest and all three input SHA-256
+values. A pressure-only mutation probe could not truncate, chmod, rename, or create beside either
+executable. A world-writable output bind failed preflight; an empty named volume initialized from
+the private output seed passed.
+
+This is an unpublished assembly and runtime proof, not release eligibility. Binary-mode
+`govulncheck` v1.7.0 against the 2026-08-21 database reported 37 affected vulnerabilities in each
+Darwin v0.3.0 core and 38 in each Linux core. Issue
+[#31](https://github.com/paul007ex/breachsafe-evidence/issues/31) requires an official fixed release
+and complete requalification. Issue #32 separately blocks incomplete dependency attribution. The CI
+rehearsal must not upload or push an image, and a green image-shape result waives neither blocker.
 
 ## Command behavior
 
@@ -272,15 +286,18 @@ Level 2, or general conformance claim is allowed at this baseline.
 Before a release may claim compatibility with the pinned candidate:
 
 1. pin the approved specification/vector snapshot and official platform binaries by exact digest;
-2. verify binary version, commit, component-disabled state, release source, license/notice, and
-   available provenance before image assembly;
+2. verify binary version, commit, component-disabled state, release source, checksums, available
+   provenance, and exact top-level license/notice bytes before image assembly;
 3. assert applicable vector discovery and report pass, fail, skip, missing, and non-executing states;
 4. round-trip the exact CBOM, governed OSCAL, and standalone PDF byte-for-byte;
 5. pressure-test tamper, truncation, traversal, collision, special entries, limits, mutation,
    cancellation, diagnostic bounds, child cleanup, staging cleanup, and no-clobber publication;
-6. run the intended hardened container and inspect the final image structure;
-7. record every command, version, commit, platform, digest, exit status, vector count, and deviation;
+6. assemble the closed scratch image reproducibly, inspect its bytes/configuration, and run the
+   exact-artifact path under the supported hardened launcher contract;
+7. prove the admitted official binary has no release-blocking vulnerability findings and supply a
+   complete reviewed attribution set for every compiled dependency;
+8. record every command, version, commit, platform, digest, exit status, vector count, and deviation;
    and
-8. state the claim as measured interoperability and integrity only.
+9. state the claim as measured interoperability and integrity only.
 
 No documentation or release may say “Evidence Pack v1 conformant” while the blockers above remain.

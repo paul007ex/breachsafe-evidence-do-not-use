@@ -78,7 +78,10 @@ jobs:
         run: |
           discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./... | \
             grep -Ec '^(Test|Fuzz)')"
-          test "$discovered" -ge 99
+          test "$discovered" -ge 101
+          build_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./build | \
+            grep -Ec '^(Test|Fuzz)')"
+          test "$build_discovered" -ge 4
           main_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./cmd/breachsafe-evidence | \
             grep -Ec '^(Test|Fuzz)')"
           test "$main_discovered" -ge 4
@@ -305,10 +308,11 @@ jobs:
           done
 
   upstream-pin-rehearsal:
-    name: verify pinned ePack and specification snapshot
+    name: verify pinned ePack, specification, and unpublished image
     if: github.event_name == 'workflow_dispatch'
+    needs: release-dry-run
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -323,11 +327,36 @@ jobs:
           path: .upstream/evidence-pack
           persist-credentials: false
 
+      - name: Download coordinator release rehearsal
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: breachsafe-evidence-release-dry-run
+          path: dist
+
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
           cache: false
+
+      - name: Set up pinned Buildx and BuildKit
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v4.3.0
+        with:
+          version: v0.36.1
+          driver: docker-container
+          driver-opts: |
+            image=moby/buildkit:v0.32.2@sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8
+            network=none
+          buildkitd-flags: --oci-worker-net=bridge
+          cache-binary: false
+
+      - name: Verify pinned container builder
+        run: |
+          docker buildx version | grep -F 'github.com/docker/buildx v0.36.1 '
+          builder_identity="$(docker buildx inspect --bootstrap)"
+          grep -F 'Driver:        docker-container' <<<"$builder_identity"
+          grep -F 'BuildKit version:      v0.32.2' <<<"$builder_identity"
+          grep -F 'network="none"' <<<"$builder_identity"
 
       - name: Install the pinned SLSA verifier
         run: |
@@ -367,3 +396,197 @@ jobs:
 
       - name: Verify exact specification and vector snapshot
         run: ./build/verify-evidence-pack-snapshot.sh .upstream/evidence-pack
+
+      - name: Assemble the exact unpublished scratch context
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_VERSION: 0.0.0-ci
+        run: |
+          container_context="$RUNNER_TEMP/breachsafe-container-context"
+          ./build/assemble-container-context.sh \
+            amd64 "$PWD/dist" "$EPACK_ASSET_DIR" "$BUILD_VERSION" "$BUILD_COMMIT" \
+            "$container_context"
+          echo "CONTAINER_CONTEXT=$container_context" >>"$GITHUB_ENV"
+
+      - name: Prove byte-reproducible OCI assembly
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_VERSION: 0.0.0-ci
+        run: |
+          source_date_epoch="$(git show -s --format=%ct "$BUILD_COMMIT")"
+          core_version="$(jq -r '.version' build/epack-core.lock.json)"
+          core_commit="$(jq -r '.source.commit' build/epack-core.lock.json)"
+          core_sha256="$(jq -r \
+            '.artifacts[] | select(.goos == "linux" and .goarch == "amd64") | .sha256' \
+            build/epack-core.lock.json)"
+          spec_commit="$(jq -r '.evidence_pack_spec_commit' build/epack-core.lock.json)"
+
+          for candidate in a b; do
+            docker buildx build --no-cache --platform linux/amd64 \
+              --provenance=false --sbom=false \
+              --build-arg "SOURCE_DATE_EPOCH=$source_date_epoch" \
+              --build-arg "BUILD_COMMIT=$BUILD_COMMIT" \
+              --build-arg "BUILD_VERSION=$BUILD_VERSION" \
+              --build-arg "EPACK_CORE_VERSION=$core_version" \
+              --build-arg "EPACK_CORE_COMMIT=$core_commit" \
+              --build-arg "EPACK_CORE_SHA256=$core_sha256" \
+              --build-arg "EVIDENCE_PACK_SPEC_COMMIT=$spec_commit" \
+              --output "type=oci,dest=$RUNNER_TEMP/breachsafe-evidence-$candidate.oci.tar,rewrite-timestamp=true,compression=gzip,compression-level=9,force-compression=true" \
+              --file build/container/Dockerfile "$CONTAINER_CONTEXT"
+          done
+
+          cmp "$RUNNER_TEMP/breachsafe-evidence-a.oci.tar" \
+            "$RUNNER_TEMP/breachsafe-evidence-b.oci.tar"
+          sha256sum "$RUNNER_TEMP/breachsafe-evidence-a.oci.tar"
+          echo "CONTAINER_OCI=$RUNNER_TEMP/breachsafe-evidence-a.oci.tar" >>"$GITHUB_ENV"
+
+      - name: Inspect the exact scratch layer contract
+        run: |
+          oci_root="$RUNNER_TEMP/breachsafe-evidence-oci"
+          mkdir -m 0700 "$oci_root"
+          tar -xf "$CONTAINER_OCI" -C "$oci_root"
+          test "$(find "$oci_root" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)" = \
+            $'blobs\nindex.json\noci-layout'
+
+          jq -e '
+            .schemaVersion == 2 and (.manifests | length) == 1 and
+            .manifests[0].mediaType == "application/vnd.oci.image.manifest.v1+json" and
+            .manifests[0].platform.os == "linux" and
+            .manifests[0].platform.architecture == "amd64"' "$oci_root/index.json"
+          manifest_digest="$(jq -r '.manifests[0].digest | sub("^sha256:"; "")' \
+            "$oci_root/index.json")"
+          [[ "$manifest_digest" =~ ^[0-9a-f]{64}$ ]]
+          manifest_path="$oci_root/blobs/sha256/$manifest_digest"
+          test "$(sha256sum "$manifest_path" | awk '{print $1}')" = "$manifest_digest"
+
+          mapfile -t layer_digests < <(jq -r '.layers[].digest | sub("^sha256:"; "")' \
+            "$manifest_path")
+          test "${#layer_digests[@]}" -eq 4
+          for digest in "${layer_digests[@]}"; do
+            [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+            test "$(sha256sum "$oci_root/blobs/sha256/$digest" | awk '{print $1}')" = \
+              "$digest"
+          done
+
+          assert_layer() {
+            local digest="$1"
+            local expected_paths="$2"
+            local expected_metadata="$3"
+            local blob="$oci_root/blobs/sha256/$digest"
+            test "$(tar -tzf "$blob")" = "$expected_paths"
+            test "$(tar --numeric-owner -tzvf "$blob" | \
+              awk '{print $1 " " $2 " " $NF}')" = "$expected_metadata"
+          }
+
+          assert_layer "${layer_digests[0]}" \
+            $'opt/\nopt/breachsafe/\nopt/breachsafe/bin/\nopt/breachsafe/bin/breachsafe-evidence' \
+            $'dr-xr-xr-x 0/0 opt/\ndr-xr-xr-x 0/0 opt/breachsafe/\ndr-xr-xr-x 0/0 opt/breachsafe/bin/\n-r-xr-xr-x 0/0 opt/breachsafe/bin/breachsafe-evidence'
+          assert_layer "${layer_digests[1]}" \
+            $'opt/\nopt/breachsafe/\nopt/breachsafe/bin/\nopt/breachsafe/bin/epack-core' \
+            $'dr-xr-xr-x 0/0 opt/\ndr-xr-xr-x 0/0 opt/breachsafe/\ndr-xr-xr-x 0/0 opt/breachsafe/bin/\n-r-xr-xr-x 0/0 opt/breachsafe/bin/epack-core'
+          assert_layer "${layer_digests[2]}" \
+            $'licenses/\nlicenses/breachsafe/\nlicenses/breachsafe/LICENSE\nlicenses/breachsafe/NOTICE\nlicenses/epack/\nlicenses/epack/LICENSE\nlicenses/epack/NOTICE' \
+            $'drwxr-xr-x 0/0 licenses/\ndrwxr-xr-x 0/0 licenses/breachsafe/\n-r--r--r-- 0/0 licenses/breachsafe/LICENSE\n-r--r--r-- 0/0 licenses/breachsafe/NOTICE\ndrwxr-xr-x 0/0 licenses/epack/\n-r--r--r-- 0/0 licenses/epack/LICENSE\n-r--r--r-- 0/0 licenses/epack/NOTICE'
+          assert_layer "${layer_digests[3]}" $'output/' $'drwx------ 65532/65532 output/'
+
+      - name: Verify closed image configuration and exact runtime bytes
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_VERSION: 0.0.0-ci
+        run: |
+          image_ref=breachsafe-evidence:ci-unpublished
+          source_date_epoch="$(git show -s --format=%ct "$BUILD_COMMIT")"
+          core_version="$(jq -r '.version' build/epack-core.lock.json)"
+          core_commit="$(jq -r '.source.commit' build/epack-core.lock.json)"
+          core_sha256="$(jq -r \
+            '.artifacts[] | select(.goos == "linux" and .goarch == "amd64") | .sha256' \
+            build/epack-core.lock.json)"
+          core_size="$(jq -r \
+            '.artifacts[] | select(.goos == "linux" and .goarch == "amd64") | .size' \
+            build/epack-core.lock.json)"
+          spec_commit="$(jq -r '.evidence_pack_spec_commit' build/epack-core.lock.json)"
+
+          docker buildx build --no-cache --platform linux/amd64 \
+            --provenance=false --sbom=false --load --tag "$image_ref" \
+            --build-arg "SOURCE_DATE_EPOCH=$source_date_epoch" \
+            --build-arg "BUILD_COMMIT=$BUILD_COMMIT" \
+            --build-arg "BUILD_VERSION=$BUILD_VERSION" \
+            --build-arg "EPACK_CORE_VERSION=$core_version" \
+            --build-arg "EPACK_CORE_COMMIT=$core_commit" \
+            --build-arg "EPACK_CORE_SHA256=$core_sha256" \
+            --build-arg "EVIDENCE_PACK_SPEC_COMMIT=$spec_commit" \
+            --file build/container/Dockerfile "$CONTAINER_CONTEXT"
+
+          docker image inspect "$image_ref" | jq -e \
+            --arg commit "$BUILD_COMMIT" \
+            --arg version "$BUILD_VERSION" \
+            --arg core_version "$core_version" \
+            --arg core_commit "$core_commit" \
+            --arg core_sha256 "$core_sha256" \
+            --arg spec_commit "$spec_commit" '
+              length == 1 and
+              .[0].Os == "linux" and .[0].Architecture == "amd64" and
+              .[0].Config.User == "65532:65532" and
+              .[0].Config.WorkingDir == "/" and
+              .[0].Config.Entrypoint == ["/opt/breachsafe/bin/breachsafe-evidence"] and
+              .[0].Config.Cmd == ["seal"] and .[0].Config.StopSignal == "SIGTERM" and
+              (.[0].Config.Volumes | keys) == ["/output"] and
+              (.[0].RootFS.Layers | length) == 4 and
+              .[0].Config.Labels["org.opencontainers.image.revision"] == $commit and
+              .[0].Config.Labels["org.opencontainers.image.version"] == $version and
+              .[0].Config.Labels["com.breachsafe.epack-core.version"] == $core_version and
+              .[0].Config.Labels["com.breachsafe.epack-core.commit"] == $core_commit and
+              .[0].Config.Labels["com.breachsafe.epack-core.sha256"] == $core_sha256 and
+              .[0].Config.Labels["com.breachsafe.evidence-pack.spec-commit"] == $spec_commit'
+
+          container_id="$(docker create --platform linux/amd64 "$image_ref" version)"
+          trap 'docker rm --volumes "$container_id" >/dev/null' EXIT
+          docker cp "$container_id:/opt/breachsafe/bin/epack-core" \
+            "$RUNNER_TEMP/image-epack-core"
+          test "$(wc -c <"$RUNNER_TEMP/image-epack-core" | tr -d '[:space:]')" = "$core_size"
+          test "$(sha256sum "$RUNNER_TEMP/image-epack-core" | awk '{print $1}')" = "$core_sha256"
+
+          core_identity="$(docker run --rm --platform linux/amd64 \
+            --network none --read-only --user 65532:65532 --cap-drop ALL \
+            --security-opt no-new-privileges=true --pids-limit 32 --memory 128m --cpus 0.5 \
+            --entrypoint /opt/breachsafe/bin/epack-core "$image_ref" \
+            --json --ci --no-color version)"
+          jq -e --arg version "$core_version" --arg commit "$core_commit" '
+            .version == $version and .commit == $commit and .go_version == "go1.26.0" and
+            .os == "linux" and .arch == "amd64" and .components_enabled == false' \
+            <<<"$core_identity"
+
+          coordinator_identity="$(docker run --rm --platform linux/amd64 \
+            --network none --read-only --user 65532:65532 --cap-drop ALL \
+            --security-opt no-new-privileges=true --pids-limit 32 --memory 128m --cpus 0.5 \
+            "$image_ref" version)"
+          jq -e --arg commit "$BUILD_COMMIT" --arg version "$BUILD_VERSION" '
+            .version == $version and .commit == $commit and .go_version == "go1.26.6"' \
+            <<<"$coordinator_identity"
+
+          if docker run --rm --platform linux/amd64 --network none --read-only \
+            --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges=true \
+            --entrypoint /bin/sh "$image_ref" -c true; then
+            echo 'scratch image unexpectedly contains a shell' >&2
+            exit 1
+          fi
+
+      - name: Generate and validate the unpublished image SBOM
+        run: |
+          image_sbom="$RUNNER_TEMP/breachsafe-evidence-image.cdx.json"
+          docker run --rm --pull always --network none --read-only \
+            --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 128 --memory 512m --cpus 1 \
+            --tmpfs /tmp:rw,nosuid,noexec,size=128m,mode=1777 \
+            -e SYFT_CHECK_FOR_APP_UPDATE=false -e SYFT_CACHE_DIR=/tmp/syft \
+            -v "$CONTAINER_OCI:/scan/image.oci.tar:ro" \
+            anchore/syft@sha256:678bfa565b60f747aac0f8e964fe5588a24445b8d0a480e91f6efd70020dfbb0 \
+            scan oci-archive:/scan/image.oci.tar -o cyclonedx-json \
+            --source-name breachsafe-evidence-unpublished-image \
+            --source-version 0.0.0-ci >"$image_sbom"
+          jq -e '
+            .bomFormat == "CycloneDX" and
+            any(.components[]; .name == "github.com/paul007ex/breachsafe-evidence") and
+            any(.components[]; .name == "github.com/locktivity/epack") and
+            ([.components[] | select(.type == "operating-system")] | length) == 0' \
+            "$image_sbom"

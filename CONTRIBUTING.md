@@ -22,8 +22,11 @@ The Go architecture, issue
 pins, issue #8 process seam, and the focused issue #3 artifact-admission slice are implemented
 internally. Issue #3's atomic publication and internal attempt coordinator are also implemented.
 The exact schema-v1 request/receipt adapter and `seal` command are implemented under `internal/cli`.
-Issues #3, #8, and #10 own the remaining immutable-image and compatibility hardening. Report and PDF
-behavior remains separately gated by issues #4 and #5. Material under
+Issue #10's selected copy-only scratch image assembly and dispatch-only proof are implemented but
+unpublished. Issues #3, #8, and #10 own remaining compatibility/conformance hardening; issue #31
+blocks distribution on official-core vulnerability findings and issue #32 blocks incomplete
+compiled-dependency attribution. Report and PDF behavior remains separately gated by issues #4 and
+#5. Material under
 `archive/legacy-cli-scaffold/` is historical reference only; never import, execute, package, test,
 release, or extend it.
 
@@ -73,8 +76,10 @@ git diff --check
 
 Untrusted parsers require focused fuzz targets. ePack integration requires process-boundary tests,
 real-artifact exact-byte round trips, asserted vector discovery, and independent extraction with the
-pinned official core binary. PDF work also requires extracted-text and rendered-page image
-inspection.
+pinned official core binary. Scratch-image work also requires fail-closed context assembly,
+byte-reproducible OCI exports, exact tree/config inspection, and a hardened real-artifact run; it
+must not upload or push while #31 or #32 is open. PDF work also requires extracted-text and rendered-
+page image inspection.
 
 ## Dependencies
 
@@ -82,8 +87,10 @@ Every runtime dependency or executable needs an issue-backed justification, exac
 pin, maintainer/activity review, redistribution-compatible license, vulnerability and transitive
 graph review, supported platform/toolchain proof, and evidence that it replaces meaningful local
 code. Official ePack binaries also require platform SHA-256, release provenance, version/capability
-checks, and Apache license/notice material. A PDF library must pass issue #5; appearing in a spike
-does not admit it.
+checks, and Apache license/notice material. Redistributing that executable additionally requires a
+clean accepted binary-mode vulnerability disposition and complete attribution for every compiled
+dependency; a downstream SBOM and ePack's top-level LICENSE/NOTICE alone are insufficient. A PDF
+library must pass issue #5; appearing in a spike does not admit it.
 
 ## Security and license
 

@@ -65,6 +65,7 @@ PolyForm terms or use a separately reviewed implementation boundary.
 - [System and package context](docs/architecture/evidence-pack-context.md)
 - [Pinned compatibility record](docs/compatibility/evidence-pack-v1.md)
 - [Machine-readable upstream pins](build/README.md)
+- [Unpublished scratch image contract](build/README.md#unpublished-scratch-image-rehearsal)
 - [Delivery requirements](docs/requirements/evidence-pack-plan.md)
 - [Documentation index](docs/README.md)
 - [Architecture issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
@@ -119,12 +120,19 @@ deterministic path-free success/failure documents. The executable now covers std
 SIGINT/SIGTERM cancellation, sibling-core discovery, transaction invocation, exact stream writes,
 and stable exits. Machine-readable locks pin the official components-disabled ePack v0.3.0 artifacts, signed
 provenance, Apache attribution bytes, and the complete Draft candidate/vector allowlist. No upstream
-binary or implementation source is checked in, and no runtime downloader exists. The inherited
-scaffold remains retired under a non-runtime archive. The Go PDF renderer remains a separate,
-evidence-gated dependency choice under issue #5.
+binary or implementation source is checked in, and no runtime downloader exists. A fail-closed
+assembler and copy-only Dockerfile now produce the selected four-layer `scratch` image from
+qualified release bytes. The image runs both executables as numeric nonroot, has no shell or package
+manager, and exposes one private output volume seed. CI proves reproducible OCI assembly and exact
+configuration without uploading or pushing an image. The inherited scaffold remains retired under
+a non-runtime archive. The Go PDF renderer remains a separate, evidence-gated dependency choice
+under issue #5.
 
-M0 remains open for the immutable sibling-bundle/image proof and the explicit compatibility and
-conformance dispositions tracked by issues #3 and #10.
+M0 remains open for compatibility/conformance disposition under issues #3 and #10. Distribution is
+separately blocked by the official core vulnerability findings in
+[#31](https://github.com/paul007ex/breachsafe-evidence/issues/31) and incomplete compiled-dependency
+attribution in [#32](https://github.com/paul007ex/breachsafe-evidence/issues/32). A green scratch
+image rehearsal is not release approval.
 
 The exact request and receipt are documented in
 [seal transport v1](docs/contracts/seal-v1.md). The receipt stays outside the standard pack and

@@ -58,6 +58,7 @@ entitlement, TAO, and signing trust policy remain outside
 | CON-001 | Pin applicable vectors and assert discovery and executed outcome counts. | M0 | #6, #10 | Machine vector ledger. |
 | CON-002 | Report pass, fail, skip, missing, and non-executing separately; make no general conformance claim while blockers remain. | M0 | #10 | Negative discovery controls and docs audit. |
 | CTR-001 | Prove the selected path in a non-root, networkless, read-only, capability-free, resource-bounded container. | M0 | #3, #10 | Container run and structure tests. |
+| CTR-002 | Assemble a copy-only scratch image from qualified bytes with root-owned 0555 sibling binaries, exact attribution, numeric nonroot execution, one private output seed, and no shell, package manager, runtime fetch, or image push. | M0 | #10 | Fail-closed context tests, byte-reproducible OCI exports, exact config/tree inspection, and hardened real-artifact run. |
 | RPT-001 | Project only admitted source observations and optional governed facts into a renderer-neutral internal report model. | M1 | #4 | Field-level provenance and state fixtures. |
 | RPT-002 | Select a maintained license-compatible Go PDF library through a scored real-report test. | M1 | #5 | Dependency and rendered-output matrix. |
 | RPT-003 | Preserve missing, partial, failed, conflicting, and `UNKNOWN` states; do not duplicate Mint policy. | M1 | #4, #5 | Model, source, and extracted-text tests. |
@@ -71,21 +72,23 @@ entitlement, TAO, and signing trust policy remain outside
 | ENT-001 | Keep authorization, tenant/job state, storage, retention, entitlement, and signing trust in the Enterprise host. | M2 | #16, EnXemble #274 | Tenant-scoped consumer proof. |
 | SIG-001 | Admit signing only after identity, custody, transparency/offline, trust-root, expiry/revocation, and authorization policy is accepted. | M3 | #20 | ADR plus positive and negative trust matrix. |
 | REL-001 | Ship supported CGO-disabled coordinator binaries with checksums, SBOM, vulnerability/license evidence, and provenance. | M0 | #18 | Release dry-run and cross-build. |
+| REL-002 | Do not distribute an image or bundle while the admitted official core has release-blocking binary-mode vulnerability findings. | M0 | #31 | Supported-platform scan with pinned tool/database evidence and complete requalification of an official fixed release. |
 | LIC-001 | Cover all first-party files with PolyForm Noncommercial and preserve every third-party license and historical grant. | All | #18 | `reuse lint`, NOTICE, provenance, and release inventory. |
+| LIC-002 | Preserve and ship complete reviewed attribution for every dependency compiled into the redistributed official core; top-level ePack LICENSE/NOTICE alone are insufficient. | M0 | #32 | Module inventory reconciled to license texts/notices and release contents. |
 
 ## Top three pressure-test gaps
 
 | Gap | Strongest case | Kill shot | Exit rule |
 |---|---|---|---|
 | G1: cross-artifact derivation | Exact CBOM, OSCAL, and PDF fit in one standard pack with stable digests. | Pack integrity does not prove Mint derived the OSCAL from the included CBOM; current output lacks the source digest. | Mint #126 or an accepted governed attestation supplies a deterministic exact-byte link; mismatch tests fail closed. |
-| G2: binary/process supply chain | The official core gives the thinnest first-party pack implementation and passed the hardened run. | Runtime identity, argv/env safety, cancellation, resource control, diagnostics, and release provenance become BreachSAFE responsibilities. | #3, #6, #8, and #10 pass with an immutable pinned image and no runtime fetch or shell. |
+| G2: binary/process supply chain | The official core gives the thinnest first-party pack implementation and passed the hardened run. | Runtime identity, argv/env safety, cancellation, resource control, vulnerabilities, dependency attribution, diagnostics, and release provenance become BreachSAFE responsibilities. | #3, #6, #8, #10, #31, and #32 pass with a reproducible immutable image, no runtime fetch or shell, no release-blocking core finding, and complete attribution. |
 | G3: normative compatibility | Official ePack builds and verifies real packs and rejects actual tampering. | Conflicting clauses, undiscovered vectors, skips, missing input, and non-executing tests prevent a conformance claim. | Applicable vector outcomes execute and pass, or the affected claim remains explicitly blocked with upstream disposition. |
 
 ## Milestones
 
 | Milestone | Closed loop | Exit evidence |
 |---|---|---|
-| M0: seal exact artifacts | Given exact existing CBOM, OSCAL, and PDF files plus expected hashes, publish a verified standard pack or no output. | Go foundation, binary/spec pins, bounded process seam, exact-byte official extraction, adversarial matrix, hardened container, GitHub gates. |
+| M0: seal exact artifacts | Given exact existing CBOM, OSCAL, and PDF files plus expected hashes, publish a verified standard pack or no output. | Go foundation, binary/spec pins, bounded process seam, exact-byte official extraction, adversarial matrix, reproducible scratch image, vulnerability and attribution clearance, GitHub gates. |
 | M1: one honest PDF | Given one exact CBOM and optional governed facts, render one Go PDF usable standalone and unchanged in a pack. | Report contract, renderer scorecard, text/page-image proof, limits, field provenance, exact digest. |
 | M2: authorized handoff | Given M0, M1, and exact source-derivation proof, Enterprise stores, retrieves, independently verifies, and re-hashes the pack. | Cross-repository matched/mismatch fixtures, OSCAL validation, authorization and exact-byte consumer proof. |
 | M3: signing and trust | Given an accepted identity/trust policy, sign and verify under positive and negative trust conditions. | Custody, transparency/offline, trust-root, rotation/revocation, authorization, and audit evidence. |
@@ -93,5 +96,7 @@ entitlement, TAO, and signing trust policy remain outside
 ## Implementation stop rule
 
 Issue #7 and its superseding documentation PR must land before issue #18 changes active code. The
-foundation in issue #18 must land before issue #8 adds pack behavior. A failed official-core requirement blocks the
-feature or triggers ADR 0002's revisit sequence; there is no temporary alternate implementation.
+foundation in issue #18 must land before issue #8 adds pack behavior. A failed official-core
+requirement blocks the feature or triggers ADR 0002's revisit sequence; there is no temporary
+alternate implementation. Issues #31 and #32 block image or bundle distribution even when every
+image-structure and runtime test is green.

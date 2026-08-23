@@ -39,13 +39,23 @@ The product delegates pack-format and archive mechanics to a pinned official, co
 expected digest and claim-state checks, bounds, controlled process execution, cancellation, cleanup,
 atomic no-clobber publication, redaction, stable errors, and honest report semantics.
 
+The selected scratch image makes the root-owned coordinator/core sibling directory immutable only
+under the supported launcher contract: numeric nonroot, read-only rootfs and inputs, one private
+writable output, no network, no capabilities, `no-new-privileges`, bounded resources, and no
+container socket or executable-path override. Container-daemon authority remains inside the trusted
+host boundary.
+
 ## Enforced checks
 
 - `go fmt`, `go vet`, selected lint, unit tests, race tests, and focused fuzz targets;
 - `go mod verify`, unexpected replace/workspace/vendor audit, `govulncheck`, and dependency license
   inventory;
-- official core platform checksum, version/commit, component-disabled, license, SBOM/provenance, and
-  release-image checks;
+- official core platform checksum, version/commit, component-disabled state, available provenance,
+  and exact top-level attribution checks;
+- fail-closed scratch-context assembly, reproducible OCI bytes, exact four-layer tree/configuration,
+  hardened real-artifact execution, and an ephemeral image SBOM without upload or push;
+- separate official-core binary vulnerability qualification and complete compiled-dependency
+  attribution gates before any image or bundle distribution;
 - no-shell process tests for fixed argv, environment, working directory, cancellation, bounded
   diagnostics, child cleanup, and runtime-download rejection;
 - pinned-vector discovery with pass/fail/skip/non-executing counts;

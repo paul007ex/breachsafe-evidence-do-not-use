@@ -37,7 +37,11 @@ CI gates.
    corpora, log-only cases, and unasserted golden output do not count as passes.
 8. **Dependency and release integrity.** Verify Go and official binary pins, release checksums,
    licenses, vulnerabilities, CGO claims, supported targets, SBOM/provenance evidence, and upstream
-   notices.
+   notices. For the scratch image, require exact fail-closed context assembly, four copy-only layers,
+   root-owned sibling binaries, numeric nonroot config, one private output seed, reproducible OCI
+   exports, hardened launcher proof, and no upload/push. A downstream SBOM and top-level ePack
+   attribution do not satisfy the compiled-dependency license gate; green image shape does not waive
+   a binary-mode vulnerability finding.
 9. **PDF proof.** Review extracted text and rendered page images, not syntax alone. Check long tables,
    Unicode/fonts, links/metadata, empty and adversarial data, pagination, and stated accessibility or
    archival limits.

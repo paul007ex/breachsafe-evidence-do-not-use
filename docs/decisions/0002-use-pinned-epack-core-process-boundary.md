@@ -2,11 +2,11 @@
 # 0002: Use a pinned epack-core process boundary
 
 - **Date:** 2026-08-22
-- **Status:** Accepted; implementation and compatibility gates remain open
+- **Status:** Accepted; unpublished image shape selected; release blocked by #31/#32 and conformance gaps
 - **Deciders:** BreachSAFE maintainers
 - **Decision issue:** [#17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Supersedes:** [ADR 0001](0001-portable-evidence-pack-envelope.md)
-- **Implementation issues:** #2, #3, #6, #7, #8, #10, #18
+- **Implementation issues:** #2, #3, #6, #7, #8, #10, #18, #31, #32
 - **Navigation:** [Documentation index](../README.md)
 
 ## Contents
@@ -17,6 +17,7 @@
 - [Options and score](#options-and-score)
 - [Steelman and kill shot](#steelman-and-kill-shot)
 - [Pressure-test evidence](#pressure-test-evidence)
+- [Immutable runtime decision](#immutable-runtime-decision)
 - [Security and correctness rules](#security-and-correctness-rules)
 - [Consequences](#consequences)
 - [Revisit when](#revisit-when)
@@ -46,9 +47,10 @@ size, Windows distribution, streaming, PDF/A, PDF accessibility, and signing pol
 Implement `breachsafe-evidence` as a small Go 1.26 coordinator that invokes the exact pinned,
 official, components-disabled `epack-core` executable through a bounded process boundary.
 
-M0 uses only the official core `build`, `verify`, and version discovery paths. A supported release
-image contains the coordinator, the pinned core executable, and its Apache license and notices. The
-coordinator does not download a binary at runtime or search an uncontrolled `PATH`.
+M0 uses only the official core `build`, `verify`, and version discovery paths. The selected
+supported-runtime shape is a copy-only scratch OCI image containing the coordinator, pinned core,
+attribution tree, and private output seed. It is not release-eligible until issues #31 and #32 pass.
+The coordinator does not download a binary at runtime or search an uncontrolled `PATH`.
 
 Direct ePack public Go packages remain a fallback if a measured requirement cannot be met through
 the CLI. The full ePack component platform is rejected for this component.
@@ -101,6 +103,12 @@ satisfaction, or compliance.
 ## Options and score
 
 Scores use 1 to 5 multiplied by the stated weight. The maximum is 85.
+
+| Option | Weighted score | Disposition |
+| --- | ---: | --- |
+| A: pinned core process | 67 / 85 | Selected |
+| B: direct public Go packages | 62 / 85 | Qualified fallback only |
+| C: full component platform | 50 / 85 | Rejected for M0 |
 
 | Criterion | Weight | A: pinned core process | B: direct public Go packages | C: full component platform |
 |---|---:|---:|---:|---:|
@@ -184,6 +192,59 @@ The conformance suite produced 353 passing subtests, four skips, and three failu
 pinned vectors were made visible. A normal run had reported green while skipping 41 top-level tests.
 No general conformance claim is permitted.
 
+## Immutable runtime decision
+
+Issue #10 separately compared three ways to distribute the accepted two-binary process seam. The
+maximum weighted score was 85.
+
+| Criterion | Weight | A: scratch OCI | B: distroless static | C: host archive |
+| --- | ---: | ---: | ---: | ---: |
+| Runtime/path immutability | 3 | 5 | 5 | 1 |
+| Minimal attack and supply-chain surface | 3 | 5 | 3 | 4 |
+| Fit to offline M0 build/verify | 3 | 5 | 3 | 5 |
+| Operator ergonomics | 2 | 3 | 4 | 4 |
+| Platform portability | 2 | 2 | 2 | 5 |
+| Reproducibility and pinning | 2 | 5 | 3 | 4 |
+| Ongoing maintenance | 2 | 5 | 3 | 4 |
+| **Weighted total** |  | **75 / 85** | **57 / 85** | **64 / 85** |
+
+Option A is selected. Both executables are static, and fixed M0 build/integrity-verify uses no
+network, CA set, timezone database, shell, or account database. Scratch therefore provides the
+closed four-layer rootfs needed here without a second operating-system package surface. The image
+uses numeric `65532:65532`, root-owned 0555 siblings, root-owned attributed license files, and one
+empty `/output` seed owned by the product UID with mode 0700.
+
+Distroless was steelmanned for its CA certificates, timezone data, `/tmp`, and account files. The
+measured arm64 candidate added six Debian packages, 13 layers, 823 KiB compressed, and an SSL
+environment value without improving the offline M0 behavior. It is rejected until a later accepted
+networked requirement needs one of those facilities.
+
+A four-platform checksummed host archive was steelmanned for native Darwin/Linux ergonomics. It is
+not the security boundary: the extracting UID could chmod and replace the core immediately. A
+separately qualified root-owned package-manager installation may remain possible, but a generic
+archive cannot close the existing hash-to-path-exec race.
+
+The scratch image closes that race only under its supported launcher contract. The rootfs is
+read-only and content-addressed; the product runs as numeric nonroot; `/inputs` is read-only;
+`/output` is the only writable mount; the launcher supplies no network, capabilities, privilege,
+Docker socket, or mount over `/opt/breachsafe/bin`; and CPU, memory, and PIDs are bounded. A daemon
+administrator who can replace image content or add a mount remains inside the authorized-host trust
+boundary, not an attacker contained by this process.
+
+Two no-cache arm64 OCI exports using the merge commit time as `SOURCE_DATE_EPOCH` and BuildKit
+timestamp rewriting were byte-identical. The exact real CBOM, Mint OSCAL, and PDF sealed under this
+policy on Linux arm64 and emulated Linux amd64; independent Darwin official verify/extract retained
+the semantic digest and reproduced all three input hashes. A pressure-only mutation probe was
+denied truncation, chmod, rename, and sibling creation. A world-writable output bind correctly
+failed preflight; a new volume seeded from the image's 65532:65532 mode-0700 `/output` passed.
+
+This evidence does not make the current image publishable. Binary-mode `govulncheck` reports 37
+affected vulnerabilities in both Darwin v0.3.0 cores and 38 in both Linux cores; issue #31 requires
+a newer official fixed release and full requalification. The official release also lacks a complete
+compiled-dependency attribution bundle; issue #32 requires one before redistribution. The CI image
+rehearsal is ephemeral and dispatch-only, uploads or pushes no image, and cannot waive either
+blocker.
+
 ## Security and correctness rules
 
 - Invoke an absolute approved executable with `exec.CommandContext`; never use a shell.
@@ -263,8 +324,9 @@ one fixed transaction does not justify the workspace/plugin abstraction this ADR
 
 The parent-mode rule prevents mutation by a different unprivileged UID; it is not a same-UID
 sandbox. Ancestor-path replacement, a process with the coordinator's mutation authority, and a
-mutable executable path remain authorized-host deployment assumptions pending the remaining
-immutable-image/path-to-exec proof in issue #3.
+mutable executable path remain authorized-host deployment assumptions outside the supported
+scratch launcher. The selected read-only rootfs closes the product-UID path-to-exec race only inside
+that contract; it does not make a generic host installation immutable.
 
 The coordinator preflights request shape and producer metadata before filesystem or child work,
 creates the private directory beside the destination, admits exact files, invokes official build and
@@ -337,8 +399,8 @@ Sibling discovery was selected over a compiled global path because it preserves 
 two-binary layout across supported Darwin/Linux packaging and the later image. Environment and flag
 configuration were rejected because the launching caller would choose executable code, violating
 the issue's trust separation. The existing exact size/SHA-256/mode/native-identity checks still run
-on every core operation. The remaining immutable-directory proof is not implied by discovery or
-repeated hashing and stays open under issues #3 and #10.
+on every core operation. Discovery and repeated hashing do not themselves provide immutability; the
+selected scratch launcher and rootfs contract provide that separate boundary.
 
 Stdin was selected over a request-file path or artifact flags because it adds no second untrusted
 open lifecycle and exposes no document in argv. Pressure testing rejected the intuitive
@@ -366,10 +428,12 @@ stdout preserved the new pack while replaying its receipt on stderr with exit 74
 
 ## Consequences
 
-- The release contains two Go executables with separate ownership and licenses.
+- Any eventual release contains two Go executables with separate ownership and licenses.
 - First-party source remains small and does not import ePack's dependency graph.
 - Release engineering must verify official binary provenance and include Apache license/notice
-  material.
+  material plus every applicable compiled-dependency attribution required by issue #32.
+- The selected scratch image remains an unpublished proof until the official core passes issue #31
+  vulnerability qualification and issue #32 attribution review.
 - The child-process boundary requires explicit argv, environment, cancellation, diagnostic, and
   resource-control tests.
 - Direct public Go APIs remain available as an escalation path without becoming a second runtime.
