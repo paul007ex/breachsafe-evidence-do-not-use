@@ -20,11 +20,13 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
-permissions: read-all
+permissions:
+  contents: read
 
 concurrency:
   group: scorecard-${{ github.ref }}
-  cancel-in-progress: true
+  # A scheduled security observation is not a superseded PR test; let it finish.
+  cancel-in-progress: false
 
 jobs:
   analysis:
@@ -34,7 +36,7 @@ jobs:
       security-events: write  # upload the SARIF to the code-scanning tab
       id-token: write         # publish_results OIDC attestation
       contents: read
-      actions: read
+      actions: read         # inspect workflow dependency pinning
 
     steps:
       - name: Checkout code
