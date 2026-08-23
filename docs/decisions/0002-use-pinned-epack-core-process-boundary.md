@@ -104,6 +104,12 @@ satisfaction, or compliance.
 
 Scores use 1 to 5 multiplied by the stated weight. The maximum is 85.
 
+| Option | Weighted score | Disposition |
+| --- | ---: | --- |
+| A: pinned core process | 67 / 85 | Selected |
+| B: direct public Go packages | 62 / 85 | Qualified fallback only |
+| C: full component platform | 50 / 85 | Rejected for M0 |
+
 | Criterion | Weight | A: pinned core process | B: direct public Go packages | C: full component platform |
 |---|---:|---:|---:|---:|
 | Fit to requirement | 3 | 4 | 5 | 2 |
