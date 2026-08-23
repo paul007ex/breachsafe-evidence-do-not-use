@@ -34,6 +34,10 @@ func main() {
 		_, _ = fmt.Fprintln(os.Stdout, strings.Repeat("result", 1024))
 		return
 	}
+	if mode == "stdout-redaction-expansion" && os.Args[1] == "build" {
+		_, _ = fmt.Fprint(os.Stdout, strings.Repeat("--quiet", 10))
+		return
+	}
 	if mode == "build-exit" && os.Args[1] == "build" {
 		_, _ = fmt.Fprintf(os.Stderr, "failed near %s with %s\n", mustWorkingDirectory(), strings.Join(os.Args, " "))
 		os.Exit(7)

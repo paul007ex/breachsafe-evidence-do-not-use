@@ -298,11 +298,21 @@ func (c *Client) run(ctx context.Context, operation Operation, arguments []strin
 	command.Stdout = stdout
 	command.Stderr = stderr
 	err := command.Run()
+	redactedStdout, stdoutRedactionTruncated := redact(
+		stdout.bytes,
+		c.maxStdoutBytes,
+		c.redactionValues(arguments)...,
+	)
+	redactedStderr, stderrRedactionTruncated := redact(
+		stderr.bytes,
+		c.maxStderrBytes,
+		c.redactionValues(arguments)...,
+	)
 	diagnostics := Diagnostics{
-		Stdout:          redact(stdout.bytes, c.redactionValues(arguments)...),
-		Stderr:          redact(stderr.bytes, c.redactionValues(arguments)...),
-		StdoutTruncated: stdout.truncated,
-		StderrTruncated: stderr.truncated,
+		Stdout:          redactedStdout,
+		Stderr:          redactedStderr,
+		StdoutTruncated: stdout.truncated || stdoutRedactionTruncated,
+		StderrTruncated: stderr.truncated || stderrRedactionTruncated,
 	}
 	output := processOutput{stdout: bytes.Clone(stdout.bytes), diagnostics: diagnostics}
 
@@ -321,7 +331,7 @@ func (c *Client) run(ctx context.Context, operation Operation, arguments []strin
 		classified.Diagnostics = diagnostics
 		return output, classified
 	}
-	if stdout.truncated || stderr.truncated {
+	if diagnostics.StdoutTruncated || diagnostics.StderrTruncated {
 		classified := newError(CodeOutputLimit, operation, errors.New("child output exceeded configured limit"))
 		classified.Diagnostics = diagnostics
 		return output, classified

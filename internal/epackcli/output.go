@@ -31,12 +31,15 @@ func (b *boundedBuffer) Write(value []byte) (int, error) {
 	return written, nil
 }
 
-func redact(value []byte, secrets ...string) string {
+func redact(value []byte, limit int64, secrets ...string) (string, bool) {
 	redacted := string(value)
 	secrets = slices.DeleteFunc(secrets, func(secret string) bool { return secret == "" })
 	slices.SortFunc(secrets, func(left, right string) int { return cmp.Compare(len(right), len(left)) })
 	for _, secret := range secrets {
 		redacted = strings.ReplaceAll(redacted, secret, "<redacted>")
 	}
-	return redacted
+	if int64(len(redacted)) > limit {
+		return redacted[:int(limit)], true
+	}
+	return redacted, false
 }

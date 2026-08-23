@@ -291,6 +291,7 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 		{mode: "verify-extra-field", want: CodeProtocol},
 		{mode: "stderr-overflow", want: CodeBuild},
 		{mode: "stdout-overflow", want: CodeOutputLimit},
+		{mode: "stdout-redaction-expansion", want: CodeOutputLimit},
 	} {
 		test := test
 		t.Run(test.mode, func(t *testing.T) {
@@ -302,6 +303,9 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 			}
 			if test.mode == "stdout-overflow" {
 				client.maxStdoutBytes = 128
+			}
+			if test.mode == "stdout-redaction-expansion" {
+				client.maxStdoutBytes = 80
 			}
 			writeInputs(t, client.Layout())
 			writeMode(t, client.workingDir, test.mode)
@@ -323,6 +327,10 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 			}
 			if test.mode == "stdout-overflow" && !processError.Diagnostics.StdoutTruncated {
 				t.Fatal("overflowing stdout was not marked truncated")
+			}
+			if test.mode == "stdout-redaction-expansion" &&
+				(!processError.Diagnostics.StdoutTruncated || len(processError.Diagnostics.Stdout) > 80) {
+				t.Fatalf("redaction-expanded stdout escaped its limit: %#v", processError.Diagnostics)
 			}
 		})
 	}
@@ -470,6 +478,15 @@ func TestBoundedBufferConsumesInputAndBoundsStorage(t *testing.T) {
 	written, err = buffer.Write([]byte("more"))
 	if err != nil || written != 4 || string(buffer.bytes) != "abcd" || !buffer.truncated {
 		t.Fatalf("second Write() = %d, %v; buffer = %#v", written, err, buffer)
+	}
+}
+
+func TestRedactionCannotExpandPastDiagnosticLimit(t *testing.T) {
+	t.Parallel()
+
+	got, truncated := redact([]byte("aaaa"), 4, "a")
+	if got != "<red" || !truncated || len(got) != 4 {
+		t.Fatalf("redact() = %q, %t; want four bounded bytes and truncation", got, truncated)
 	}
 }
 
