@@ -17,11 +17,12 @@ repository. ADR 0001 is retained as superseded history.
 
 ## Current gate
 
-The Go architecture is accepted, but the active Go foundation has not landed. Issue
-[#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) owns that foundation after the
-retired scaffold moves into its historical archive. Do not add report, pack, or other product
-behavior until it closes. Material under `archive/legacy-cli-scaffold/` is historical reference
-only; never import, execute, package, test, release, or extend it.
+The Go architecture and issue
+[#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) foundation are active. Issue #6
+owns the machine-readable upstream pins, and issue #8 owns the first pack behavior. Do not add
+report, pack, or other product behavior to a foundation change. Material under
+`archive/legacy-cli-scaffold/` is historical reference only; never import, execute, package, test,
+release, or extend it.
 
 ## Workflow
 
@@ -42,7 +43,8 @@ pressure-test evidence, consequences, and falsifiable acceptance gates.
 
 ## Go baseline and style
 
-- Go `1.26.0`, matching the pinned ePack implementation baseline.
+- Go language baseline `1.26.0`, matching ePack, with the exact security-patched toolchain recorded
+  by the `toolchain` directive.
 - Apply `breachsafe-go-engineering` and `breachsafe-epack-go` from `breachsafe-common`.
 - Keep `main.go` tiny and package by capability.
 - Pass `context.Context` through blocking operations; preserve error identity with `%w`.
@@ -53,7 +55,7 @@ pressure-test evidence, consequences, and falsifiable acceptance gates.
 
 ## Required gates
 
-After issue #18 makes the foundation executable, run at least:
+Run at least:
 
 ```bash
 go fmt ./...

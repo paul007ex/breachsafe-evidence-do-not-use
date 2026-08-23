@@ -27,15 +27,15 @@ operations, provenance, signing primitives, and verification.
 
 - Archetype: internal-first Go module plus thin CLI
 - Module: `github.com/paul007ex/breachsafe-evidence`
-- Go baseline: `1.26.0`, matching the pinned epack baseline
+- Go language baseline: `1.26.0`, matching ePack; pinned security toolchain: `1.26.6`
 - Architecture decision: [ADR 0002](docs/decisions/0002-use-pinned-epack-core-process-boundary.md)
 - Architecture tracker: [issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - Foundation migration: [issue #18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
 
 The inherited scaffold is retired and preserved only under `archive/legacy-cli-scaffold/`. It is
 not an alternate implementation and must not be extended. Issue #18 establishes the active Go
-foundation before product code begins. Until that issue lands, only architecture, requirements,
-compatibility, skill, and foundation-plan changes are allowed.
+foundation before product code begins. Issue #8 owns the first pack behavior after issue #6 lands
+the machine-readable upstream pins.
 
 ## Standing invariants
 
@@ -130,8 +130,8 @@ testdata/                             license-safe artifacts, vectors, and golde
 
 ## Required gates
 
-Issue #18 must make these commands real before product implementation. Do not document a PASS until
-the command actually executes against the selected bytes.
+Issue #18 makes these commands real before product implementation. Do not document a PASS until the
+command actually executes against the selected bytes.
 
 ```text
 go fmt ./...

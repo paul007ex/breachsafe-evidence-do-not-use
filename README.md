@@ -77,12 +77,13 @@ interoperability verifier.
 
 ## Current state
 
-ADR 0002 and the GitHub milestone graph define the selected design; product implementation has not
-begun. The inherited scaffold is retired and preserved only as a non-runtime archive. Issue #18
-must establish the active Go foundation before issue #8 adds pack behavior. The Go PDF renderer
+ADR 0002 and the GitHub milestone graph define the selected design. Issue #18 establishes the
+active Go 1.26 foundation with a help/version-only command and enforced gates; it does not add pack
+or report behavior. The inherited scaffold remains retired under a non-runtime archive. Issue #8
+adds the first sealer behavior after the machine-readable pins in issue #6. The Go PDF renderer
 remains a separate, evidence-gated dependency choice under issue #5.
 
-After the Go foundation lands, the minimum local gates are:
+The minimum local gates are:
 
 ```bash
 go fmt ./...
