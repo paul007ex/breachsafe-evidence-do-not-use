@@ -221,7 +221,8 @@ claim an unenforced value.
 
 The admission primitive adds only `golang.org/x/sys/unix` v0.46.0, the same version selected by
 the pinned ePack v0.3.0 graph. It supplies the Darwin/Linux no-follow, close-on-exec, nonblocking
-open flags needed to reject a final symlink and a FIFO without a check/open race or indefinite open.
+open flags needed to reject a final symlink and a FIFO without a check/open race or indefinite open,
+and to prevent a terminal device from becoming the process's controlling terminal.
 The active graph is exactly two modules, the dependency checksum is locked in `go.sum`, its Go
 Authors BSD license is redistribution-compatible, `go mod verify` passes, and `govulncheck` reports
 no known reachable vulnerability.

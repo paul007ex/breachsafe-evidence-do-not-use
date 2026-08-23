@@ -14,7 +14,11 @@ import (
 )
 
 func openSource(path string) (*os.File, os.FileInfo, error) {
-	fd, err := unix.Open(path, unix.O_RDONLY|unix.O_CLOEXEC|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+	fd, err := unix.Open(
+		path,
+		unix.O_RDONLY|unix.O_CLOEXEC|unix.O_NOCTTY|unix.O_NOFOLLOW|unix.O_NONBLOCK,
+		0,
+	)
 	if err != nil {
 		if errors.Is(err, unix.ELOOP) {
 			return nil, nil, errors.New("source symlink is not allowed")

@@ -178,7 +178,7 @@ func (c *Client) Layout() Layout {
 }
 
 // IsFixed reports whether the layout contains only the fixed paths derived from its private input
-// directory. It lets the composition gate reject a hand-built or mutated process layout.
+// directory. It lets the composition gate reject any layout that diverges from that path contract.
 func (l Layout) IsFixed() bool {
 	if !filepath.IsAbs(l.CBOM) {
 		return false
