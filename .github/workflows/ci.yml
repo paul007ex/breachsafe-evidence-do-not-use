@@ -47,13 +47,14 @@ jobs:
           test -z "$(go list -deps ./... | grep '^github.com/locktivity/epack' || true)"
           test -z "$(find . -path ./archive -prune -o -type f \
             \( -name '*.py' -o -name pyproject.toml -o -name uv.lock \) -print)"
-          process_exec="$(rg -l '"os/exec"' cmd internal \
-            --glob '*.go' --glob '!**/*_test.go' --glob '!**/testdata/**')"
+          process_exec="$(grep -RIl --include='*.go' --exclude='*_test.go' \
+            --exclude-dir=testdata '"os/exec"' cmd internal)"
           test "$process_exec" = "internal/epackcli/epackcli.go"
-          test -z "$(rg -l '"net/http"' cmd internal \
-            --glob '*.go' --glob '!**/*_test.go' --glob '!**/testdata/**' || true)"
-          test -z "$(rg -l --glob '*.go' --glob '!**/*_test.go' --glob '!**/testdata/**' \
-            -- '(--force|--no-redact|insecure-skip)' internal/epackcli || true)"
+          test -z "$(grep -RIl --include='*.go' --exclude='*_test.go' \
+            --exclude-dir=testdata '"net/http"' cmd internal || true)"
+          test -z "$(grep -RIlE --include='*.go' --exclude='*_test.go' \
+            --exclude-dir=testdata -- '(--force|--no-redact|insecure-skip)' \
+            internal/epackcli || true)"
 
       - name: Check formatting
         run: |
