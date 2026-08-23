@@ -78,16 +78,16 @@ jobs:
         run: |
           discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./... | \
             grep -Ec '^(Test|Fuzz)')"
-          test "$discovered" -ge 8
+          test "$discovered" -ge 74
           epack_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./internal/epackcli | \
             grep -Ec '^(Test|Fuzz)')"
           test "$epack_discovered" -ge 18
           compose_discovered="$(go test -mod=readonly -list '^Test' ./internal/compose | \
             grep -Ec '^Test')"
-          test "$compose_discovered" -ge 16
+          test "$compose_discovered" -ge 28
           publish_discovered="$(go test -mod=readonly -list '^Test' ./internal/publish | \
             grep -Ec '^Test')"
-          test "$publish_discovered" -ge 12
+          test "$publish_discovered" -ge 13
           go test -mod=readonly -count=1 -json ./... | tee test-results.json
           test "$(grep -c '"Action":"pass"' test-results.json)" -gt 0
           ! grep -q '"Action":"skip"' test-results.json

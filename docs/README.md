@@ -3,8 +3,8 @@
 
 This index separates accepted architecture, verified compatibility observations, delivery
 requirements, and contributor policy. No end-user tutorial or product sealer command reference
-exists because the contained process, admission, and publication slices are not yet wired into an
-attempt coordinator, and the product does not yet render reports.
+exists because the internal attempt coordinator has no versioned request/receipt or CLI surface,
+and the product does not yet render reports.
 
 ## Contents
 
@@ -52,7 +52,7 @@ attempt coordinator, and the product does not yet render reports.
 | Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
 | Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
-| Go foundation, upstream pins, process seam, artifact admission, and atomic publication | Implemented internally; not yet wired; no user sealer command | Issues #18, #6, #8, and #3 |
+| Go foundation, upstream pins, process seam, admission, atomic publication, and attempt coordinator | Implemented internally; no request/receipt or user sealer command | Issues #18, #6, #8, and #3 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |

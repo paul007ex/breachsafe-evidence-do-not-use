@@ -70,11 +70,12 @@ PolyForm terms or use a separately reviewed implementation boundary.
 - [Go foundation issue #18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
 - [Product-host PDF integration issue #19](https://github.com/paul007ex/breachsafe-evidence/issues/19)
 
-The design pattern is an artifact compiler pipeline with a functional admission core, a thin
-imperative CLI, and one bounded process seam around the pre-1.0 official core executable.
-BreachSAFE packages remain internal until a named external Go caller justifies a reviewed public
-contract. The official `epack-core` binary is both the selected M0 runtime dependency and the
-interoperability verifier.
+The design pattern is an artifact compiler pipeline with a transaction-script coordinator, a thin
+imperative CLI, and one bounded process seam around the pre-1.0 official core executable. The
+coordinator owns one ephemeral attempt and compensates every failure before atomic publication; it
+is not a workspace or workflow engine. BreachSAFE packages remain internal until a named external
+Go caller justifies a reviewed public contract. The official `epack-core` binary is both the
+selected M0 runtime dependency and the interoperability verifier.
 
 ## Current state
 
@@ -86,12 +87,16 @@ opens each exact CBOM, OSCAL, and PDF source once, enforces the accepted role/pa
 contract, and creates deterministic private copies without replacing an existing path. Issue #3's
 publication slice independently validates a private staging pack and uses the supported kernel's
 atomic no-replace rename, preserving both staging and every existing destination on failure. The
-process, admission, and publication slices are not yet coordinated, so no user-visible sealer
-command is claimed. Machine-readable locks pin the official components-disabled ePack v0.3.0
-artifacts, signed provenance, Apache attribution bytes, and the complete Draft candidate/vector
-allowlist. No upstream binary or implementation source is checked in, and no runtime downloader
-exists. The inherited scaffold remains retired under a non-runtime archive. The Go PDF renderer
-remains a separate, evidence-gated dependency choice under issue #5.
+internal attempt coordinator now preflights one request, creates a same-filesystem private attempt
+directory, admits the inputs, calls official build and integrity verification, bounds and hashes the
+verified output, removes pre-publication state, and atomically publishes it. It records the official
+semantic `pack_digest` separately from the exact outer-file SHA-256 because repeated official builds
+are not byte-reproducible. No versioned request/receipt or user-visible sealer command is claimed
+yet. Machine-readable locks pin the official components-disabled ePack v0.3.0 artifacts, signed
+provenance, Apache attribution bytes, and the complete Draft candidate/vector allowlist. No upstream
+binary or implementation source is checked in, and no runtime downloader exists. The inherited
+scaffold remains retired under a non-runtime archive. The Go PDF renderer remains a separate,
+evidence-gated dependency choice under issue #5.
 
 The minimum local gates are:
 

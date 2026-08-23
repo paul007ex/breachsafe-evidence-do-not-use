@@ -20,9 +20,10 @@ repository. ADR 0001 is retained as superseded history.
 The Go architecture, issue
 [#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) foundation, issue #6 upstream
 pins, issue #8 process seam, and the focused issue #3 artifact-admission slice are implemented
-internally. Issue #3's atomic no-replace publication slice is also implemented independently. These
-pieces are not yet wired into a user sealer. Issue #3 owns the attempt coordinator and remaining
-hardening; issues #4 and #5 separately gate report and PDF behavior. Material under
+internally. Issue #3's atomic publication and internal attempt coordinator are also implemented.
+The coordinator is not yet exposed through versioned request/receipt JSON or a user sealer command.
+Issue #3 owns that contract and remaining hardening; issues #4 and #5 separately gate report and PDF
+behavior. Material under
 `archive/legacy-cli-scaffold/` is historical reference only; never import, execute, package, test,
 release, or extend it.
 

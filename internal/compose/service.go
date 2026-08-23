@@ -23,6 +23,13 @@ func Admit(ctx context.Context, request Request, layout epackcli.Layout) (Result
 	return admit(ctx, request, layout, productionLimits())
 }
 
+// ValidateRequest checks the fixed artifact roles, path bounds, and expected digests without
+// accessing the filesystem. Admit repeats these checks together with its private layout check.
+func ValidateRequest(request Request) error {
+	_, err := validateSources(request, productionLimits())
+	return err
+}
+
 func admit(ctx context.Context, request Request, layout epackcli.Layout, bounds limits) (
 	result Result,
 	resultErr error,
@@ -77,6 +84,17 @@ func admit(ctx context.Context, request Request, layout epackcli.Layout, bounds 
 }
 
 func validateRequest(request Request, layout epackcli.Layout, bounds limits) (map[Role]Source, error) {
+	sources, err := validateSources(request, bounds)
+	if err != nil {
+		return nil, err
+	}
+	if err := validateLayout(layout); err != nil {
+		return nil, newError(CodeInvalidRequest, "", err)
+	}
+	return sources, nil
+}
+
+func validateSources(request Request, bounds limits) (map[Role]Source, error) {
 	if bounds.maxArtifactBytes < 1 || bounds.maxTotalBytes < bounds.maxArtifactBytes ||
 		bounds.maxPathBytes < 1 {
 		return nil, newError(CodeInvalidRequest, "", errors.New("admission limits are invalid"))
@@ -84,10 +102,6 @@ func validateRequest(request Request, layout epackcli.Layout, bounds limits) (ma
 	if len(request.Sources) != roleCount {
 		return nil, newError(CodeInvalidRequest, "", errors.New("request must contain exactly three roles"))
 	}
-	if err := validateLayout(layout); err != nil {
-		return nil, newError(CodeInvalidRequest, "", err)
-	}
-
 	sources := make(map[Role]Source, roleCount)
 	for _, source := range request.Sources {
 		if !validRole(source.Role) {

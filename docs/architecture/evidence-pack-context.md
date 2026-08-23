@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Evidence compiler context and package graph
 
-- **Date:** 2026-08-22
-- **State:** ADR 0002 accepted; M0 admission, process, and publication slices implemented, not wired
+- **Date:** 2026-08-23
+- **State:** ADR 0002 accepted; internal M0 transaction implemented, no request/receipt or CLI
 - **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Navigation:** [Documentation index](../README.md)
@@ -70,8 +70,12 @@ same exact PDF bytes --------------------------------> authorized PDF download
 
 Data flows crossing the first boundary are untrusted until admitted. The core executable is
 third-party code with a separate license and release provenance. The publication boundary moves
-verified staging output into host-owned persistence. The host must not provide a Docker socket or
-unbounded network/filesystem privileges to the coordinator.
+verified staging output into host-owned persistence. The final destination parent must be a real
+directory without group/world write bits so another local user cannot swap the private attempt entry.
+This does not defend against ancestor-path replacement or another process with the coordinator's
+same UID and mutation authority. The authorized host must isolate that trust domain and keep the
+parent ancestry and pinned executable path immutable for the attempt. It must not provide a Docker
+socket or unbounded network/filesystem privileges to the coordinator.
 
 The coordinator enforces input/output bytes, counts, diagnostic capture, deadlines, cleanup, and
 publication semantics. The supported container or host launcher enforces CPU, memory, PID,
@@ -108,10 +112,12 @@ PUBLISHED
 any failure -> classify -> remove staging output -> preserve destination -> FAILED
 ```
 
-Only `PUBLISHED` is success. The coordinator never reopens the caller paths after its bounded copy,
-so a source-path mutation cannot change the bytes given to ePack. `epack inspect` and `epack diff`
-are information operations. Neither is verification. The initial product seam needs only version
-discovery, `build`, and `verify`.
+Only `PUBLISHED` is success. Every failure before publication compensates by removing the private
+attempt directory. Publication is the commit point: failure to remove the now-empty directory is a
+success warning, not a retry-shaped error after output is already visible. The coordinator never
+reopens the caller paths after its bounded copy, so a source-path mutation cannot change the bytes
+given to ePack. `epack inspect` and `epack diff` are information operations. Neither is verification.
+The initial product seam needs only version discovery, `build`, and `verify`.
 
 ## Standalone and Enterprise paths
 
@@ -146,9 +152,9 @@ accepted governed correlation attestation.
 |---|---|---|---|
 | Evidence Pack format | Pinned Evidence Pack Draft and vectors | External | Snapshot and vector ledger |
 | Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
-| Artifact roles and limits | `internal/compose` | Implemented M0 slice; not yet wired | Descriptor-swap, special-file, exact-boundary, one-unit-over, digest, and cleanup tests |
-| Child-process contract | `internal/epackcli` | Implemented M0 slice; not yet wired | Version, argv, env, cancellation, diagnostics, exit tests |
-| Publication | `internal/publish` | Implemented M0 slice; not yet wired | Kernel collision, concurrency, cross-device, staging-policy, and hardened-container tests |
+| Artifact roles and attempt lifecycle | `internal/compose` | Implemented internally; no request/receipt or CLI | Descriptor-swap, stage failure, deadline, output limit, cleanup, and real-core tests |
+| Child-process contract | `internal/epackcli` | Implemented and internally coordinated | Version, argv, env, cancellation, diagnostics, exit tests |
+| Publication | `internal/publish` | Implemented and internally coordinated | Kernel collision, concurrency, cross-device, staging-policy, and hardened-container tests |
 | Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
 | PDF bytes | selected Go renderer | Candidate not accepted | Rendered images, text, metadata, Unicode, pagination |
 | CBOM and producer JSON | QuReddy or another producer | Outside | Exact digest and producer provenance |
@@ -185,6 +191,7 @@ internal/compose/
   model.go
   open_unix.go
   open_unsupported.go
+  seal.go
   service.go
 internal/epackcli/
   epackcli.go
@@ -210,10 +217,10 @@ go.sum
 
 This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
 help, version, build, tests, or gates. Issue #8 contains the pinned process contract; issue #3 owns
-the independently implemented artifact-admission and atomic-publication slices plus the later
-coordination and remaining hardening needed before a vertical sealer can be claimed.
-`internal/report` and `internal/pdf` arrive only with M1 behavior. Do not create empty packages,
-generic service/repository/controller layers, a workspace abstraction, or speculative interfaces.
+the coordinated admission/build/verify/publication transaction plus the remaining request/receipt
+and hardening work needed before a user sealer can be claimed. `internal/report` and `internal/pdf`
+arrive only with M1 behavior. Do not create empty packages, generic service/repository/controller
+layers, a workspace abstraction, or speculative interfaces.
 
 Dependency direction:
 
@@ -242,9 +249,11 @@ attestations/                         optional; deferred beyond M0
 ```
 
 No custom top-level directory, semantic index, workspace, profile, overlay, TAO object, tenant state,
-or BreachSAFE manifest field is admitted. A machine receipt remains outside the standard pack. If a
-required capability cannot be expressed through the official core, raise it upstream and apply ADR
-0002's revisit rule.
+or BreachSAFE manifest field is admitted. A machine receipt remains outside the standard pack. It
+must distinguish the official semantic `pack_digest` from the exact outer `.epack` file SHA-256:
+repeated official builds over unchanged artifacts have produced different archive bytes with the
+same semantic digest. If a required capability cannot be expressed through the official core, raise
+it upstream and apply ADR 0002's revisit rule.
 
 ## Milestones
 
