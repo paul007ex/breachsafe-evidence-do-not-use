@@ -25,6 +25,7 @@ race:
 
 fuzz:
     go test -mod=readonly ./internal/cli -run '^$' -fuzz '^FuzzExecute$' -fuzztime=10s
+    go test -mod=readonly ./internal/epackcli -run '^$' -fuzz '^FuzzDecodeVersionResult$' -fuzztime=10s
 
 verify:
     go mod verify
