@@ -2,7 +2,7 @@
 # Evidence compiler context and package graph
 
 - **Date:** 2026-08-23
-- **State:** ADR 0002 accepted; internal M0 transaction implemented, no request/receipt or CLI
+- **State:** ADR 0002 accepted; internal M0 transaction and transport adapter implemented, no sealer CLI
 - **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Navigation:** [Documentation index](../README.md)
@@ -43,6 +43,7 @@ Go report -> exact PDF -----------+              | authorized request
                                   +--------------v---------------+
                                   | BREACHSAFE-EVIDENCE          |
                                   |                              |
+                                  | strict request transport     |
                                   | admit roles, bounds, hashes  |
                                   | record correlation claim     |
                                   +--------------+---------------+
@@ -59,7 +60,7 @@ Go report -> exact PDF -----------+              | authorized request
                                                  |
                                   +--------------v---------------+
                                   | atomic no-clobber publish    |
-                                  | .epack + machine receipt     |
+                                  | .epack + path-free receipt   |
                                   +--------------+---------------+
                                                  |
                                                  v
@@ -87,7 +88,11 @@ authorized request, but no TAO object, package, schema, or runtime enters this c
 ## Execution sequence
 
 ```text
-RECEIVED
+JSON REQUEST
+   |
+   | <= 1 MiB; depth <= 32; reject invalid UTF-8, duplicate/wrong/unknown fields
+   v
+DECODED
    |
    | reject missing/duplicate roles, excessive bytes, unsafe names
    v
@@ -108,6 +113,10 @@ VERIFIED
    | same-filesystem atomic no-clobber publication
    v
 PUBLISHED
+   |
+   | deterministic path-free receipt outside the pack
+   v
+RECEIPT
 
 any failure -> classify -> remove staging output -> preserve destination -> FAILED
 ```
@@ -152,7 +161,8 @@ accepted governed correlation attestation.
 |---|---|---|---|
 | Evidence Pack format | Pinned Evidence Pack Draft and vectors | External | Snapshot and vector ledger |
 | Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
-| Artifact roles and attempt lifecycle | `internal/compose` | Implemented internally; no request/receipt or CLI | Descriptor-swap, stage failure, deadline, output limit, cleanup, and real-core tests |
+| Request/receipt transport | `internal/cli` | Implemented internally; no sealer command | Exact-field, duplicate, byte/depth, correlation, golden-output, and fuzz tests |
+| Artifact roles and attempt lifecycle | `internal/compose` | Implemented and internally adapted | Descriptor-swap, stage failure, deadline, output limit, cleanup, and real-core tests |
 | Child-process contract | `internal/epackcli` | Implemented and internally coordinated | Version, argv, env, cancellation, diagnostics, exit tests |
 | Publication | `internal/publish` | Implemented and internally coordinated | Kernel collision, concurrency, cross-device, staging-policy, and hardened-container tests |
 | Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
@@ -171,13 +181,13 @@ mechanics. BreachSAFE does not wrap those operations with a parallel domain mode
 The coordinator owns one release attempt. It does not own a public workspace or durable job.
 
 ```text
-RECEIVED -> HASHED -> ADMITTED -> SEALED -> VERIFIED -> PUBLISHED
-    |          |          |          |          |
-    +----------+----------+----------+----------+----> FAILED
+JSON -> DECODED -> RECEIVED -> HASHED -> ADMITTED -> SEALED -> VERIFIED -> PUBLISHED -> RECEIPT
+          |          |          |          |          |          |
+          +----------+----------+----------+----------+----------+--------------------> FAILED
 ```
 
-The host may persist its own job state. A receipt reports this attempt and exact digests. It is not a
-second pack manifest and is not embedded in the pack in M0.
+The host may persist its own job state. A receipt reports this attempt and exact digests without
+echoing host paths. It is not a second pack manifest and is not embedded in the pack in M0.
 
 ## Minimal source tree
 
@@ -186,6 +196,9 @@ M0 starts as one vertical slice:
 ```text
 cmd/breachsafe-evidence/
   main.go
+internal/cli/
+  cli.go
+  seal_contract.go
 internal/compose/
   errors.go
   model.go
@@ -216,20 +229,20 @@ go.sum
 ```
 
 This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
-help, version, build, tests, or gates. Issue #8 contains the pinned process contract; issue #3 owns
-the coordinated admission/build/verify/publication transaction plus the remaining request/receipt
-and hardening work needed before a user sealer can be claimed. `internal/report` and `internal/pdf`
-arrive only with M1 behavior. Do not create empty packages, generic service/repository/controller
-layers, a workspace abstraction, or speculative interfaces.
+help, version, build, tests, or gates. Issues #3 and #8 own the strict transport adapter, coordinated
+admission/build/verify/publication transaction, later CLI wiring, and remaining hardening needed
+before a user sealer can be claimed. `internal/report` and `internal/pdf` arrive only with M1
+behavior. Do not create empty packages, generic service/repository/controller layers, a workspace
+abstraction, or speculative interfaces.
 
 Dependency direction:
 
 ```text
-main -> compose -> epackcli
-          |
-          `------> publish
+main -> cli -> compose -> epackcli
+                 |
+                 `------> publish
 
-M1 only: main -> report -> pdf -> exact PDF -> compose
+M1 only: cli -> report -> pdf -> exact PDF -> compose
 ```
 
 ## Standard pack tree

@@ -280,9 +280,48 @@ must distinguish upstream `pack_digest` from exact `.epack` file SHA-256 and mus
 byte reproducibility.
 
 The internal coordinator now enforces artifact and pack bytes, counts, diagnostic capture, deadline,
-cleanup, and publication semantics. The future request adapter owns its encoded-byte and nesting
-limits. The supported container or host launcher enforces CPU, memory, PID, filesystem, capability,
-and network limits. Documentation and receipts must identify which layer enforced each limit.
+cleanup, and publication semantics. The supported container or host launcher enforces CPU, memory,
+PID, filesystem, capability, and network limits. Documentation and receipts must identify which
+layer enforced each limit.
+
+Issues #3 and #8 pressure-tested and accepted the transport adapter on 2026-08-23:
+
+| Transport property | Accepted v1 value |
+| --- | ---: |
+| Encoded request | 1,048,576 bytes (1 MiB) |
+| JSON container nesting | 32 |
+| JSON field policy | exact required case-sensitive fields; no duplicate or unknown fields |
+| Stream | fixed `breachsafe/evidence`; not caller-controlled |
+| OSCAL-to-CBOM claim | exactly `not_claimed` or `caller_asserted`; never authenticated proof |
+| Success output | deterministic path-free receipt with one newline |
+| Failure output | stable code plus optional bounded/redacted core diagnostics; no raw cause text |
+
+The selected shape is a CLI-owned transport DTO that maps immediately to the existing compose
+transaction and maps its verified result into a presentation DTO. Putting JSON tags directly on
+compose structs was rejected because it would freeze internal layout, expose deployment-only
+configuration, and conflate correlation policy with the pack model. JSON Schema/code generation or
+a CLI/RPC framework was rejected because one transport does not justify new dependencies or generic
+command infrastructure, and those tools do not themselves provide a pre-decode byte gate or reject
+duplicate keys.
+
+That duplicate-key control is executable rather than assumed. Go's standard decoder with
+`DisallowUnknownFields` accepted both a repeated `schema_version` (the last value won) and
+wrong-case `SCHEMA_VERSION`. The adapter therefore bounds raw bytes first, validates UTF-8, walks
+tokens for syntax/depth/decoded duplicate keys, checks exact raw object field sets, and only then
+performs typed mapping through the existing compose/core/publication validators.
+
+Receipt v1 records the two distinct pack digests, fixed-order verified input hashes, byte/count
+state, explicit caller correlation claim, BreachSAFE build identity, actual pinned-core identity,
+specification commit, and post-commit workspace-removal state. It remains outside the pack and
+contains no timestamp or filesystem path. This intentionally supersedes this ADR's earlier
+"output path" receipt wording: the authorized caller already knows the destination it requested,
+while a persistable path exposes host topology without adding evidence. The focused adapter remains
+internal; CLI input lifecycle, signals, executable deployment configuration, invocation, and exit
+mapping are a later slice.
+
+This adapter is the first `internal/cli` path that imports the composition types, so release build
+metadata and the binary SBOM now include the already locked `golang.org/x/sys v0.46.0` dependency.
+That is an expected two-module release graph, not a new dependency introduced by this slice.
 
 ## Consequences
 

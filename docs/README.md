@@ -3,8 +3,8 @@
 
 This index separates accepted architecture, verified compatibility observations, delivery
 requirements, and contributor policy. No end-user tutorial or product sealer command reference
-exists because the internal attempt coordinator has no versioned request/receipt or CLI surface,
-and the product does not yet render reports.
+exists because the versioned request/receipt adapter is still internal and has no CLI surface, and
+the product does not yet render reports.
 
 ## Contents
 
@@ -27,6 +27,8 @@ and the product does not yet render reports.
   decision retained for history.
 - [System and package context](architecture/evidence-pack-context.md): ownership, dependency
   direction, consumer paths, proposed tree, and milestones.
+- [Internal seal transport v1](contracts/seal-v1.md): exact bounded request, success receipt, and
+  failure document contract awaiting CLI wiring.
 - [ADR template](decisions/TEMPLATE.md): required structure for later non-surgical decisions.
 
 ## Compatibility and requirements
@@ -52,7 +54,7 @@ and the product does not yet render reports.
 | Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
 | Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
-| Go foundation, upstream pins, process seam, admission, atomic publication, and attempt coordinator | Implemented internally; no request/receipt or user sealer command | Issues #18, #6, #8, and #3 |
+| Go foundation through bounded request/receipt adapter | Implemented internally; no user sealer command | Issues #18, #6, #8, and #3; seal transport v1 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |
