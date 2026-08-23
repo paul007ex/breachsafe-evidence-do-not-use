@@ -10,7 +10,7 @@ default:
 
 # Create the dev virtual environment with uv.
 setup:
-    uv venv --python 3.12
+    uv venv --python 3.14
     uv pip install -e ".[dev]"
 
 # Refresh the uv.lock lockfile. Commit the result: CI runs `uv sync --locked`

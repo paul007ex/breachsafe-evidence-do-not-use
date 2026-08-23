@@ -29,14 +29,14 @@ git clone https://github.com/paul007ex/breachsafe-evidence.git
 cd breachsafe-evidence
 
 # Install uv if you don't have it: https://github.com/astral-sh/uv
-just setup            # uv venv --python 3.12 + uv pip install -e '.[dev]'
+just setup            # uv venv --python 3.14 + uv pip install -e '.[dev]'
 
 # Verify
 uv run breachsafe-evidence --help || uv run python -m breachsafe_evidence
 just gates            # full local gate suite
 ```
 
-Python **3.12** is the baseline for every command, venv, hook, script, and
+Python **3.14** is the baseline for every command, venv, hook, script, and
 test. There is no fallback to an older interpreter.
 
 ## 3. Workflow
@@ -58,7 +58,7 @@ blocks the PR if the record is missing or malformed.
 
 ## 5. Coding style
 
-- Python 3.12, typed (`mypy --strict`), formatted (`ruff format`), linted (`ruff check`)
+- Python 3.14, typed (`mypy --strict`), formatted (`ruff format`), linted (`ruff check`)
 - Every public function has a Google-style docstring
 - Specific exceptions, not bare `except` or broad `except Exception`
 - Subprocess: list-form args, explicit `timeout`, `shell=False`

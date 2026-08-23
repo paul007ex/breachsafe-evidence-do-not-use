@@ -11,4 +11,4 @@ module_name: breachsafe_evidence
 project_name: BreachSAFE Evidence
 project_slug: breachsafe-evidence
 project_type: python-cli
-python_version: '3.12'
+python_version: '3.14'

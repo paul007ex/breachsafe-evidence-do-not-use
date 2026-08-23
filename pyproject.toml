@@ -7,7 +7,7 @@ name = "breachsafe-evidence"
 version = "0.0.1"
 description = "Build and validate portable, source-neutral BreachSAFE evidence packs."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE", "LICENSES/*"]
 authors = [{ name = "BreachSAFE Evidence contributors" }]
@@ -16,7 +16,7 @@ classifiers = [
     # No `License ::` trove classifiers: PEP 639 forbids pairing them with the
     # SPDX `license` string above, and newer build backends reject the combo.
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
 
@@ -71,7 +71,7 @@ packages = ["src/breachsafe_evidence"]
 # ============================================================================
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py314"
 src = ["src", "tests"]
 # The vulture allow-list uses bare-name references (vulture's whitelist format);
 # they are not real code, so keep them out of ruff's undefined-name checks.
@@ -127,7 +127,7 @@ max-statements = 50
 # mypy
 # ============================================================================
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 strict = true
 warn_return_any = true
 warn_unused_configs = true

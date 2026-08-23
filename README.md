@@ -10,13 +10,13 @@ A BreachSAFE Quantum Platform (BQP) `python-cli` component, scaffolded from
 
 ## Requirements
 
-- Python 3.12
+- Python 3.14
 - [`uv`](https://github.com/astral-sh/uv)
 
 ## Develop
 
 ```bash
-just setup            # uv venv --python 3.12 + uv pip install -e '.[dev]'
+just setup            # uv venv --python 3.14 + uv pip install -e '.[dev]'
 just gates            # lint, format-check, typecheck, arch, test (>= 95% cov), sast, deps, reuse
 uv run breachsafe-evidence
 ```

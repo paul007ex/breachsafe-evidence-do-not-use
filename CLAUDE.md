@@ -12,7 +12,7 @@ Build and validate portable, source-neutral BreachSAFE evidence packs.
 - Archetype: `python-cli`
 - Distribution / repo name: `breachsafe-evidence`
 - Python import name: `breachsafe_evidence`
-- Python baseline: `3.12`
+- Python baseline: `3.14`
 
 ## Standing invariants (inherited — do not relitigate)
 
@@ -21,8 +21,8 @@ Build and validate portable, source-neutral BreachSAFE evidence packs.
   This repo is a **deliberate, reviewed Apache-2.0 exception** to the platform PolyForm
   default: it is genuinely open source. Keep `LICENSE`, `NOTICE` (if present), and the
   `REUSE.toml` annotation Apache-consistent. Preserve upstream notices on any vendored code.
-- **Python 3.12** for every command, venv, hook, script, and test. No fallback
-  to system Python. `requires-python = ">=3.12"`; there is no 3.12 fallback —
+- **Python 3.14** for every command, venv, hook, script, and test. No fallback
+  to system Python. `requires-python = ">=3.14"`; there is no 3.12 fallback —
   fix forward if a dependency breaks.
 - **Issue-driven, branch + PR only.** Open an issue first for non-trivial work; branch from
   `main`; never commit directly to `main`. One thing per PR.
