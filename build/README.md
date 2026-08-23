@@ -73,7 +73,10 @@ The GitHub `workflow_dispatch` rehearsal builds the context twice as no-cache OC
 the source commit time as `SOURCE_DATE_EPOCH`, asks BuildKit to rewrite layer timestamps, requires
 byte-identical outputs, inspects the closed image configuration and exact copied core, runs both
 native version contracts under the hardened policy, proves that `/bin/sh` is absent, and generates
-an image SBOM. The job neither uploads nor pushes the image.
+an image SBOM. OCI export uses Buildx v0.36.1 through pinned setup action v4.3.0 and BuildKit v0.32.2
+at multi-platform digest
+`sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8` with the builder
+container network disabled. The job neither uploads nor pushes the image.
 
 The image contract is:
 
