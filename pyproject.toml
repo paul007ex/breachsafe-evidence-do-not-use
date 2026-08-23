@@ -5,7 +5,7 @@
 [project]
 name = "breachsafe-evidence"
 version = "0.0.1"
-description = "Build and validate portable, source-neutral BreachSAFE evidence packs."
+description = "Render BreachSAFE evidence reports and invoke pinned upstream epack."
 readme = "README.md"
 requires-python = ">=3.14"
 license = "Apache-2.0"

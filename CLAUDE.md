@@ -7,7 +7,10 @@ generated from `paul007ex/breachsafe-common/scaffold` (Copier). Do not hand-edit
 GENERATED sections; run `just template-update` to pull upstream template changes.
 
 ## What this repo is
-Build and validate portable, source-neutral BreachSAFE evidence packs.
+Provide BreachSAFE domain/report capabilities that upstream `epack` does not supply, plus the minimum
+Python process invocation needed to call its pinned CLI. `epack` is the sole pack/component lifecycle
+implementation. Do not add BagIt, a custom pack model, or local build/manifest/path/hash/ZIP/verify/
+extract/merge/sign/lock/registry/remote behavior.
 
 - Archetype: `python-cli`
 - Distribution / repo name: `breachsafe-evidence`

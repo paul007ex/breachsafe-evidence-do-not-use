@@ -1,12 +1,24 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # BreachSAFE Evidence
 
-Build and validate portable, source-neutral BreachSAFE evidence packs.
+Render source-neutral BreachSAFE evidence reports and invoke pinned upstream `epack` where a portable
+Evidence Pack is required.
+
+Upstream `epack` is the sole implementation for pack building, manifests, path validation, hashing,
+ZIP handling, verification, extraction, merge, signing, components, locks, registries, and remotes.
+This project adds only domain capability that `epack` does not provide, initially the shared
+ReportLab PDF report and a minimal Python process invocation. It contains no BagIt or custom pack
+fallback.
 
 Open source under **Apache-2.0**.
 
 A BreachSAFE Quantum Platform (BQP) `python-cli` component, scaffolded from
 [`paul007ex/breachsafe-common/scaffold`](https://github.com/paul007ex/breachsafe-common/tree/main/scaffold).
+
+Architecture is tracked in [ADR 0001](docs/decisions/0001-portable-evidence-pack-envelope.md), the
+[system context](docs/architecture/evidence-pack-context.md), and the
+[compatibility record](docs/compatibility/evidence-pack-v1.md). The ADR remains Proposed while its
+conformance and isolated-component-execution gates are open; the epack-only ownership rule is fixed.
 
 ## Requirements
 
