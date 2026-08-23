@@ -144,6 +144,27 @@ func TestClientBuildAndVerifyUsesPinnedContract(t *testing.T) {
 	}
 }
 
+func TestLayoutRecognizesOnlyItsFixedPrivatePaths(t *testing.T) {
+	t.Parallel()
+
+	layout := newTestClient(t).Layout()
+	if !layout.IsFixed() {
+		t.Fatal("Client.Layout() was not recognized as fixed")
+	}
+	for _, mutate := range []func(*Layout){
+		func(value *Layout) { value.CBOM = filepath.Base(value.CBOM) },
+		func(value *Layout) { value.OSCAL += ".attacker" },
+		func(value *Layout) { value.Report = value.CBOM },
+		func(value *Layout) { value.StagingPack += ".attacker" },
+	} {
+		mutated := layout
+		mutate(&mutated)
+		if mutated.IsFixed() {
+			t.Fatalf("mutated layout was accepted: %#v", mutated)
+		}
+	}
+}
+
 func TestNewRejectsExecutableIdentityDrift(t *testing.T) {
 	t.Parallel()
 

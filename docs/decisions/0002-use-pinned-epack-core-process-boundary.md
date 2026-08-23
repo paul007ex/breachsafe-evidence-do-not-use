@@ -202,8 +202,29 @@ No general conformance claim is permitted.
 - Keep integrity, signature validity, trusted identity, authorization, meaning, completeness, and
   compliance as separate states.
 
-Numeric limits are accepted only when issue #3 pressure-tests them at the boundary and one unit
-beyond. The implementation must not claim an unenforced value.
+Issue #3 pressure-tested and accepted the artifact-admission subset below on 2026-08-23:
+
+| Admission property | Accepted M0 value |
+| --- | ---: |
+| Required artifact roles | exactly 3: CBOM, OSCAL, PDF |
+| One source path | 4,096 UTF-8 bytes |
+| One admitted artifact | 104,857,600 bytes (100 MiB) |
+| Aggregate admitted artifacts | 314,572,800 bytes (300 MiB) |
+
+The coordinator opens each absolute source once with final-symlink and special-file protections,
+copies from that descriptor into a fixed 0600 private path, hashes while copying, and removes only
+files created by the failed attempt. Actual 100 MiB and 100 MiB-plus-one probes, source-path
+replacement, symlink, FIFO, collision, cancellation, and digest-mismatch cases passed before these
+values entered product code. The request, diagnostic, deadline, process-resource, and produced-pack
+limits remain unaccepted until their own issue #3 boundary tests land. The implementation must not
+claim an unenforced value.
+
+The admission primitive adds only `golang.org/x/sys/unix` v0.46.0, the same version selected by
+the pinned ePack v0.3.0 graph. It supplies the Darwin/Linux no-follow, close-on-exec, nonblocking
+open flags needed to reject a final symlink and a FIFO without a check/open race or indefinite open.
+The active graph is exactly two modules, the dependency checksum is locked in `go.sum`, its Go
+Authors BSD license is redistribution-compatible, `go mod verify` passes, and `govulncheck` reports
+no known reachable vulnerability.
 
 The coordinator enforces byte, count, diagnostic, deadline, and publication limits. The supported
 container or host launcher enforces CPU, memory, PID, filesystem, capability, and network limits.

@@ -17,10 +17,11 @@ repository. ADR 0001 is retained as superseded history.
 
 ## Current gate
 
-The Go architecture and issue
-[#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) foundation are active. Issue #6
-owns the machine-readable upstream pins, and issue #8 owns the first pack behavior. Do not add
-report, pack, or other product behavior to a foundation change. Material under
+The Go architecture, issue
+[#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) foundation, issue #6 upstream
+pins, issue #8 process seam, and the focused issue #3 artifact-admission slice are implemented
+internally. They are not yet wired into a user sealer. Issue #3 owns the remaining hardening and
+publication coordination; issues #4 and #5 separately gate report and PDF behavior. Material under
 `archive/legacy-cli-scaffold/` is historical reference only; never import, execute, package, test,
 release, or extend it.
 

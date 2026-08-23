@@ -110,6 +110,13 @@ The `--file` grammar is `source:destination`; the left side is a source path, no
 There is no `epack pack` command in v0.3.0. The coordinator must construct fixed argv directly with
 `os/exec`, never through a shell. Caller data cannot select flags or standard destination paths.
 
+The issue #3 admission contract presents exactly one CBOM, one OSCAL, and one PDF to those fixed
+paths in deterministic order. Each caller path is absolute, valid UTF-8, at most 4,096 bytes, opened
+once without following its final symlink, and required to resolve to a non-empty regular file. The
+coordinator streams at most 100 MiB per role and 300 MiB in aggregate into exclusive 0600 private
+copies while checking the caller's lowercase SHA-256. These are BreachSAFE admission constraints;
+they do not redefine the broader Draft or official-core artifact limits.
+
 The issue #8 process seam freezes machine mode as `--json --ci --no-color`; build and verify also
 use `--quiet`, and verification adds only `--integrity-only`. Version output must match the approved
 platform digest, size, version, commit, Go version, build date, OS/architecture, and
