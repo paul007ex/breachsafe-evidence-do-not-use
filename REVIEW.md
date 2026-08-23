@@ -25,7 +25,9 @@ CI gates.
 4. **Boundary correctness.** Require an absolute pinned executable, no shell, controlled argv,
    environment and working directory, pre-decode request byte/depth limits, exact fields and
    duplicate rejection, bounded input/output/diagnostics, cancellation and child cleanup,
-   verify-before-publish, temporary-file cleanup, and atomic no-clobber publication.
+   verify-before-publish, temporary-file cleanup, and atomic no-clobber publication. Require exact
+   stream writes and truthful post-commit handling: a broken receipt channel must not relabel a
+   published pack failed or disappear behind SIGPIPE.
 5. **Evidence truth.** Missing, failed, partial, unavailable, conflicting, and `UNKNOWN` remain
    distinct. Integrity, authenticity, authorization, meaning, completeness, and compliance are not
    conflated.

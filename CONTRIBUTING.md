@@ -21,9 +21,9 @@ The Go architecture, issue
 [#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) foundation, issue #6 upstream
 pins, issue #8 process seam, and the focused issue #3 artifact-admission slice are implemented
 internally. Issue #3's atomic publication and internal attempt coordinator are also implemented.
-The exact schema-v1 request/receipt adapter is implemented under `internal/cli`, but the coordinator
-is not yet exposed through a user sealer command. Issues #3 and #8 own that later wiring and
-remaining hardening; issues #4 and #5 separately gate report and PDF behavior. Material under
+The exact schema-v1 request/receipt adapter and `seal` command are implemented under `internal/cli`.
+Issues #3, #8, and #10 own the remaining immutable-image and compatibility hardening. Report and PDF
+behavior remains separately gated by issues #4 and #5. Material under
 `archive/legacy-cli-scaffold/` is historical reference only; never import, execute, package, test,
 release, or extend it.
 

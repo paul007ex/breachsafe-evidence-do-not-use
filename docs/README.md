@@ -2,9 +2,8 @@
 # BreachSAFE Evidence documentation
 
 This index separates accepted architecture, verified compatibility observations, delivery
-requirements, and contributor policy. No end-user tutorial or product sealer command reference
-exists because the versioned request/receipt adapter is still internal and has no CLI surface, and
-the product does not yet render reports.
+requirements, and contributor policy. The schema-v1 `seal` command is documented; the product does
+not yet render reports.
 
 ## Contents
 
@@ -27,8 +26,8 @@ the product does not yet render reports.
   decision retained for history.
 - [System and package context](architecture/evidence-pack-context.md): ownership, dependency
   direction, consumer paths, proposed tree, and milestones.
-- [Internal seal transport v1](contracts/seal-v1.md): exact bounded request, success receipt, and
-  failure document contract awaiting CLI wiring.
+- [Seal transport v1](contracts/seal-v1.md): exact bounded request, success/failure documents,
+  sibling-core deployment, signals, streams, and exit behavior.
 - [ADR template](decisions/TEMPLATE.md): required structure for later non-surgical decisions.
 
 ## Compatibility and requirements
@@ -54,7 +53,7 @@ the product does not yet render reports.
 | Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
 | Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
-| Go foundation through bounded request/receipt adapter | Implemented internally; no user sealer command | Issues #18, #6, #8, and #3; seal transport v1 |
+| Go foundation through bounded `seal` vertical slice | Implemented; immutable image and conformance gates remain | Issues #18, #6, #8, #3, and #10; seal transport v1 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |

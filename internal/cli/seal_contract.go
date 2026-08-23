@@ -5,6 +5,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -440,6 +441,12 @@ func stableErrorCode(err error) string {
 	if code := epackcli.CodeOf(err); code != "" {
 		return string(code)
 	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return string(compose.CodeSealDeadline)
+	}
+	if errors.Is(err, context.Canceled) {
+		return string(compose.CodeSealCanceled)
+	}
 	return string(codeInternal)
 }
 
@@ -455,12 +462,24 @@ func writeContractJSON[T contractDocument](writer io.Writer, value T) error {
 	if writer == nil {
 		return newContractError(codeInternal, errors.New("contract writer is nil"))
 	}
-	encoder := json.NewEncoder(writer)
-	encoder.SetEscapeHTML(false)
-	if err := encoder.Encode(value); err != nil {
+	document, err := marshalContractJSON(value)
+	if err != nil {
+		return newContractError(codeInternal, err)
+	}
+	if err := writeExact(writer, document); err != nil {
 		return newContractError(codeInternal, err)
 	}
 	return nil
+}
+
+func marshalContractJSON[T contractDocument](value T) ([]byte, error) {
+	var document bytes.Buffer
+	encoder := json.NewEncoder(&document)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(value); err != nil {
+		return nil, newContractError(codeInternal, err)
+	}
+	return bytes.Clone(document.Bytes()), nil
 }
 
 func newContractError(code contractCode, cause error) *contractError {

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-# Internal seal transport contract v1
+# Seal transport contract v1
 
-- **Status:** implemented internal adapter; not yet a user command
+- **Status:** implemented `breachsafe-evidence seal` command
 - **Schema version:** `1`
 - **Owners:** issues [#3](https://github.com/paul007ex/breachsafe-evidence/issues/3) and
   [#8](https://github.com/paul007ex/breachsafe-evidence/issues/8)
@@ -26,8 +26,31 @@ duplicates rejected                          +-- verified input hashes
 exact case-sensitive fields
     |
     v
-typed DTO -> existing compose validation -> later CLI wiring
+typed DTO -> existing compose validation -> compose.Seal
 ```
+
+## Command and deployment
+
+```text
+breachsafe-evidence seal
+  stdin   one schema-v1 request
+  stdout  one complete published receipt on delivered success
+  stderr  one pre-commit failure document, or post-commit recovery receipt
+```
+
+`seal` accepts no flags or positional values. The executable resolves an exact `epack-core` sibling
+from the real path of the running coordinator. It never accepts the core path through request JSON,
+argv, the environment, a relative path, or `PATH`. The existing process seam then requires a
+non-symlink regular executable with safe mode, exact platform size/SHA-256, exact native identity,
+and components disabled. The supported release bundle or image must make that directory immutable;
+sibling resolution and repeated hashing alone do not eliminate same-UID path-to-exec replacement.
+
+SIGINT and SIGTERM cancel the command context. One five-minute outer deadline covers stdin decode
+and the composition transaction; a shorter caller deadline wins. The bounded decoder runs in one
+process-scoped worker so cancellation can return even when an OS stdin read cannot be interrupted.
+The CLI is a short-lived executable, not a reusable server API; process exit ends a still-blocked
+read worker after cancellation. The official child is killed and waited for by the existing process
+seam before private-attempt compensation returns.
 
 ## Request
 
@@ -133,7 +156,7 @@ standard Evidence Pack.
 
 ## Failure document
 
-The later CLI will emit no success receipt on failure: stdout stays empty and stderr receives one
+A failure before publication emits no success receipt: stdout stays empty and stderr receives one
 compact JSON object followed by one newline.
 
 ```json
@@ -182,5 +205,21 @@ through without classification by human message text. For a core failure, `opera
 fixed `configure`, `version`, `build`, or `verify` operations and `exit_code` is the observed child
 status or `-1` when no child status exists.
 
-CLI argument shape, standard-input lifecycle, signal handling, deployment-owned executable
-configuration, and process exit-code mapping are intentionally deferred to the next focused slice.
+## Exit and delivery contract
+
+| Outcome | stdout | stderr | Exit |
+| --- | --- | --- | ---: |
+| Help, version, or published receipt delivered | requested document | empty | 0 |
+| Invalid command or schema-v1 request | empty | usage text or failure JSON | 2 |
+| Operational failure before publication | empty | failure JSON | 1 |
+| Full-command deadline before publication | empty | failure JSON | 124 |
+| Cancellation before publication | empty | failure JSON | 130 |
+| Pack published but primary receipt delivery failed | may contain a prefix | complete published receipt when writable | 74 |
+
+The CLI encodes a complete document in memory and exact-writes it; a legal short write is completed,
+while zero progress or an error is detected. It ignores SIGPIPE so a closed stdout becomes an
+observable write error instead of an ambiguous signal-141 death after commit. Because pack
+publication and process-stream delivery cannot be atomic, a post-commit stdout failure replays the
+same complete `published` receipt to stderr and exits 74. It never emits `{status:"failed"}` for a
+pack that is already visible. If both output descriptors fail, the authorized host must inspect its
+known destination before retrying.

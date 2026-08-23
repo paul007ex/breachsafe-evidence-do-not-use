@@ -16,6 +16,7 @@ manifest, or implement a fallback archive.
 
 - [Boundary](#boundary)
 - [Architecture](#architecture)
+- [Seal command](#seal-command)
 - [Current state](#current-state)
 - [License](#license)
 
@@ -77,12 +78,33 @@ is not a workspace or workflow engine. BreachSAFE packages remain internal until
 Go caller justifies a reviewed public contract. The official `epack-core` binary is both the
 selected M0 runtime dependency and the interoperability verifier.
 
+## Seal command
+
+The selected M0 installation shape places the exact pinned, components-disabled `epack-core`
+binary beside `breachsafe-evidence`. The coordinator resolves that real sibling itself; no request,
+flag, environment variable, relative path, or `PATH` lookup selects executable code.
+
+```bash
+breachsafe-evidence seal <request.json
+```
+
+The exact schema-v1 request and receipts are documented in
+[seal transport v1](docs/contracts/seal-v1.md). A successful command writes one path-free
+`published` receipt to stdout. A pre-publication failure leaves stdout empty and writes one stable
+failure document to stderr. Invalid commands and requests exit 2, operational failures exit 1,
+the full-command deadline exits 124, and cancellation exits 130.
+
+Publication and receipt delivery cannot be one atomic operation. If the pack commits but stdout is
+broken, the command writes the same complete and truthful `published` receipt to stderr when
+possible and exits 74. The authorized host must inspect its already-known destination before any
+retry; the command never labels a committed pack failed.
+
 ## Current state
 
-ADR 0002 and the GitHub milestone graph define the selected design. The CLI still exposes only
-help/version behavior. The internal issue #8 process seam admits only the four compiled official-
-core identities, freezes fixed build/verify argv and environment, bounds diagnostics, honors caller
-cancellation, and validates strict machine results. The issue #3 admission slice independently
+ADR 0002 and the GitHub milestone graph define the selected design. The CLI exposes help, version,
+and the exact `seal` vertical slice. The internal issue #8 process seam admits only the four compiled
+official-core identities, freezes fixed build/verify argv and environment, bounds diagnostics,
+honors caller cancellation, and validates strict machine results. The issue #3 admission slice independently
 opens each exact CBOM, OSCAL, and PDF source once, enforces the accepted role/path/byte/digest
 contract, and creates deterministic private copies without replacing an existing path. Issue #3's
 publication slice independently validates a private staging pack and uses the supported kernel's
@@ -93,14 +115,18 @@ verified output, removes pre-publication state, and atomically publishes it. It 
 semantic `pack_digest` separately from the exact outer-file SHA-256 because repeated official builds
 are not byte-reproducible. An internal schema-v1 adapter now strictly bounds and decodes the exact
 three-role request, preserves explicit non-authenticated correlation state, and constructs
-deterministic path-free success/failure documents. It is not wired to a user-visible sealer command
-yet. Machine-readable locks pin the official components-disabled ePack v0.3.0 artifacts, signed
+deterministic path-free success/failure documents. The executable now covers stdin decoding,
+SIGINT/SIGTERM cancellation, sibling-core discovery, transaction invocation, exact stream writes,
+and stable exits. Machine-readable locks pin the official components-disabled ePack v0.3.0 artifacts, signed
 provenance, Apache attribution bytes, and the complete Draft candidate/vector allowlist. No upstream
 binary or implementation source is checked in, and no runtime downloader exists. The inherited
 scaffold remains retired under a non-runtime archive. The Go PDF renderer remains a separate,
 evidence-gated dependency choice under issue #5.
 
-The exact internal request and receipt are documented in
+M0 remains open for the immutable sibling-bundle/image proof and the explicit compatibility and
+conformance dispositions tracked by issues #3 and #10.
+
+The exact request and receipt are documented in
 [seal transport v1](docs/contracts/seal-v1.md). The receipt stays outside the standard pack and
 distinguishes semantic pack identity from downloaded file identity.
 

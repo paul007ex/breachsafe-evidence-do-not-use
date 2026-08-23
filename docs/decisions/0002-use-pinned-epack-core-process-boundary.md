@@ -315,13 +315,54 @@ state, explicit caller correlation claim, BreachSAFE build identity, actual pinn
 specification commit, and post-commit workspace-removal state. It remains outside the pack and
 contains no timestamp or filesystem path. This intentionally supersedes this ADR's earlier
 "output path" receipt wording: the authorized caller already knows the destination it requested,
-while a persistable path exposes host topology without adding evidence. The focused adapter remains
-internal; CLI input lifecycle, signals, executable deployment configuration, invocation, and exit
-mapping are a later slice.
+while a persistable path exposes host topology without adding evidence.
 
 This adapter is the first `internal/cli` path that imports the composition types, so release build
 metadata and the binary SBOM now include the already locked `golang.org/x/sys v0.46.0` dependency.
 That is an expected two-module release graph, not a new dependency introduced by this slice.
+
+Issues #3 and #8 pressure-tested and accepted the executable command boundary on 2026-08-23:
+
+| Command property | Accepted M0 value |
+| --- | --- |
+| User shape | exact `breachsafe-evidence seal`; no flags or positional values |
+| Request transport | one schema-v1 JSON document on stdin |
+| Core discovery | exact `epack-core` sibling of the real running coordinator executable |
+| Complete command duration | five minutes across decode plus composition; shorter context wins |
+| Cancellation | SIGINT/SIGTERM cancel; stable exit 130 before publication |
+| Deadline | stable exit 124 before publication |
+| Post-commit delivery failure | truthful published receipt replayed to stderr; exit 74 |
+
+Sibling discovery was selected over a compiled global path because it preserves the same
+two-binary layout across supported Darwin/Linux packaging and the later image. Environment and flag
+configuration were rejected because the launching caller would choose executable code, violating
+the issue's trust separation. The existing exact size/SHA-256/mode/native-identity checks still run
+on every core operation. The remaining immutable-directory proof is not implied by discovery or
+repeated hashing and stays open under issues #3 and #10.
+
+Stdin was selected over a request-file path or artifact flags because it adds no second untrusted
+open lifecycle and exposes no document in argv. Pressure testing rejected the intuitive
+close-on-cancel design: closing `os.Stdin` from another goroutine did not unblock a terminal or
+held-open pipe read on Darwin, and terminal read deadlines were unsupported. One bounded decode
+worker selected against the command context exited blocked input with code 130 in 100/100 pipe
+runs. It belongs only to this short-lived process; cancellation returns and immediate process exit
+ends any blocked read worker.
+
+The output contract also required executable proof. Go's direct `json.Encoder.Encode` returned nil
+when a broken writer accepted only one byte. Responses are now fully encoded in memory and written
+with an exact progress loop. A real closed stdout initially terminated the process with SIGPIPE 141
+after the pack had committed. The entry point now ignores only SIGPIPE so the writer observes EPIPE,
+replays the same complete `published` receipt on stderr, and exits 74. Writing success before commit
+was rejected because it can lie; a durable receipt sidecar was rejected because two files cannot be
+portably atomically committed and it expands the accepted M0 artifact lifecycle.
+
+The real installed-shape probe placed the coordinator and exact official Darwin/arm64 core as
+siblings, sealed the 38,296-byte QuReddy CBOM, 3,719-byte Mint POA&M, and 82,122-byte PDF, and
+returned semantic digest
+`sha256:cd5a947c583834e023f5392756a406a5ef0b238604a211c5cdddf1a737c9ecbf`. Official verify passed,
+official extract reproduced all three exact input SHA-256 values, a second run preserved the first
+pack with `publish_destination_exists`, SIGTERM during blocked stdin returned 130, and a real broken
+stdout preserved the new pack while replaying its receipt on stderr with exit 74.
 
 ## Consequences
 

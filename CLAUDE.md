@@ -97,7 +97,7 @@ Target shape, added only as accepted issues require it:
 
 ```text
 cmd/breachsafe-evidence/main.go       one error/exit boundary
-internal/cli/                         strict transport DTOs, receipts, and thin commands
+internal/cli/                         strict transport DTOs, receipts, streams, and thin commands
 internal/compose/                     artifact admission, linkage, limits, and composition
 internal/report/                      renderer-neutral report facts and validation
 internal/pdf/                         selected Go renderer adapter
@@ -121,6 +121,11 @@ testdata/                             license-safe artifacts, vectors, and golde
   gates before typed decoding. Do not put JSON tags on composition types or echo filesystem paths in
   receipts.
 - Keep stdout deterministic and machine-readable; send bounded, redacted diagnostics to stderr.
+- Resolve the official core only as the exact sibling of the real running coordinator executable.
+  No request, flag, environment value, relative path, or `PATH` search selects executable code.
+- Encode each response completely before an exact write. If stdout fails after publication, replay
+  the same truthful published receipt to stderr and exit 74; never return a retry-shaped failure for
+  an already committed pack.
 - Keep the exact CBOM bytes separate from the report projection. If issue #4 admits the official
   CycloneDX Go module, isolate only the minimal version-sensitive projection needed by the report;
   do not wrap or mirror its full model.
