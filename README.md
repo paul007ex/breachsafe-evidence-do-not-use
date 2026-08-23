@@ -91,12 +91,18 @@ internal attempt coordinator now preflights one request, creates a same-filesyst
 directory, admits the inputs, calls official build and integrity verification, bounds and hashes the
 verified output, removes pre-publication state, and atomically publishes it. It records the official
 semantic `pack_digest` separately from the exact outer-file SHA-256 because repeated official builds
-are not byte-reproducible. No versioned request/receipt or user-visible sealer command is claimed
+are not byte-reproducible. An internal schema-v1 adapter now strictly bounds and decodes the exact
+three-role request, preserves explicit non-authenticated correlation state, and constructs
+deterministic path-free success/failure documents. It is not wired to a user-visible sealer command
 yet. Machine-readable locks pin the official components-disabled ePack v0.3.0 artifacts, signed
 provenance, Apache attribution bytes, and the complete Draft candidate/vector allowlist. No upstream
 binary or implementation source is checked in, and no runtime downloader exists. The inherited
 scaffold remains retired under a non-runtime archive. The Go PDF renderer remains a separate,
 evidence-gated dependency choice under issue #5.
+
+The exact internal request and receipt are documented in
+[seal transport v1](docs/contracts/seal-v1.md). The receipt stays outside the standard pack and
+distinguishes semantic pack identity from downloaded file identity.
 
 The minimum local gates are:
 

@@ -23,8 +23,9 @@ CI gates.
 3. **ePack ownership.** Reject ePack Go imports in M0, copied pack code, custom manifest/path/ZIP/
    hash/verify/extract/merge/sign behavior, and full component/runtime dependencies.
 4. **Boundary correctness.** Require an absolute pinned executable, no shell, controlled argv,
-   environment and working directory, bounded request/input/output/diagnostics, cancellation and
-   child cleanup, verify-before-publish, temporary-file cleanup, and atomic no-clobber publication.
+   environment and working directory, pre-decode request byte/depth limits, exact fields and
+   duplicate rejection, bounded input/output/diagnostics, cancellation and child cleanup,
+   verify-before-publish, temporary-file cleanup, and atomic no-clobber publication.
 5. **Evidence truth.** Missing, failed, partial, unavailable, conflicting, and `UNKNOWN` remain
    distinct. Integrity, authenticity, authorization, meaning, completeness, and compliance are not
    conflated.

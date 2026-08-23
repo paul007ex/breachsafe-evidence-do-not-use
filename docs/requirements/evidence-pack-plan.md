@@ -47,14 +47,14 @@ entitlement, TAO, and signing trust policy remain outside
 | PIN-002 | Never download a runtime binary or resolve a moving version/branch. | M0 | #3, #6 | Networkless run and source audit. |
 | PRC-001 | Invoke an absolute approved executable with no shell, fixed argv, controlled environment and working directory, caller context, and bounded diagnostics. | M0 | #3, #8 | Black-box argv/env/cancel/output matrix. |
 | PRC-002 | Map child start, cancellation, exit, malformed output, verify, and publication failures to stable BreachSAFE codes without parsing human messages. | M0 | #3, #8 | Golden error and exit matrix. |
-| PRC-003 | Version request/receipt JSON, stdout/stderr behavior, compatibility policy, no-clobber semantics, and separate semantic-pack versus exact-file digests. | M0 | #8 | Golden contract and black-box stream tests. |
-| SEC-001 | Enforce numeric request, artifact, total, name/path, diagnostic, deadline, process, and output limits. | M0 | #3 | Exact-boundary and one-unit-over tests. |
+| PRC-003 | Version request/receipt JSON, stdout/stderr behavior, compatibility policy, no-clobber semantics, and separate semantic-pack versus exact-file digests. | M0 | #8 | Golden internal codec tests pass; black-box CLI stream tests remain. |
+| SEC-001 | Enforce numeric request, artifact, total, name/path, diagnostic, deadline, process, and output limits. | M0 | #3 | Request byte/depth and artifact/pack exact-boundary plus one-unit-over tests. |
 | SEC-002 | Copy each caller artifact once into private bounded staging while hashing; pass only that copy to ePack. Reject missing/duplicate roles, digest mismatch, unsafe names, cancellation, tamper, truncation, and output collision. | M0 | #3, #10 | Source-swap race and negative matrix with cleanup assertions. |
 | SEC-003 | Build in one private same-filesystem attempt, run official integrity verification, bound and hash the output, remove pre-commit state, then atomically publish without replacing a destination. | M0 | #3, #8 | Stage-failure, cleanup, limit, exact-hash, and no-clobber tests. |
 | SEC-004 | Keep integrity, signature validity, trusted identity, authorization, meaning, completeness, and compliance separate. | All | #3, #5, #16, #20 | Result schema and wording audit. |
 | ART-001 | Preserve exact caller CBOM, OSCAL, and PDF bytes. | M0, M2 | #10, #16 | Pre/post SHA-256 equality after official extraction and download. |
 | ART-002 | Use only standard upstream manifest, artifact, provenance, and attestation structures. | M0 | #8, #10 | Archive tree and manifest observation. |
-| ART-003 | Keep the BreachSAFE attempt receipt outside the pack in M0. | M0 | #8 | Tree inspection and contract test. |
+| ART-003 | Keep the deterministic path-free BreachSAFE attempt receipt outside the pack in M0. | M0 | #8 | Tree inspection, exact golden output, and path-absence test. |
 | CON-001 | Pin applicable vectors and assert discovery and executed outcome counts. | M0 | #6, #10 | Machine vector ledger. |
 | CON-002 | Report pass, fail, skip, missing, and non-executing separately; make no general conformance claim while blockers remain. | M0 | #10 | Negative discovery controls and docs audit. |
 | CTR-001 | Prove the selected path in a non-root, networkless, read-only, capability-free, resource-bounded container. | M0 | #3, #10 | Container run and structure tests. |

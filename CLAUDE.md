@@ -81,9 +81,10 @@ exact CycloneDX CBOM
         |-> bounded CBOM projection -> ReportModel -> Go PDF renderer -> exact PDF
         `-> external Mint-OSCAL -> exact POA&M
 
-exact CBOM + optional digest-linked POA&M + same PDF
-        -> preflight -> private same-filesystem attempt -> admit exact bytes
+bounded schema-v1 transport -> exact CBOM + optional digest-linked POA&M + same PDF
+        -> strict decode/map -> preflight -> private same-filesystem attempt -> admit exact bytes
         -> pinned epack-core build -> verify -> bound/hash -> clean -> atomic publish
+        -> path-free receipt outside the standard pack
 ```
 
 Keep the command entry point tiny. Package by capability, not generic controller/service/repository
@@ -96,7 +97,7 @@ Target shape, added only as accepted issues require it:
 
 ```text
 cmd/breachsafe-evidence/main.go       one error/exit boundary
-internal/cli/                         thin commands and versioned machine contract
+internal/cli/                         strict transport DTOs, receipts, and thin commands
 internal/compose/                     artifact admission, linkage, limits, and composition
 internal/report/                      renderer-neutral report facts and validation
 internal/pdf/                         selected Go renderer adapter
@@ -116,6 +117,9 @@ testdata/                             license-safe artifacts, vectors, and golde
 - Preserve error identity with `%w`; classify child start, cancellation, exit, output-contract,
   verification, and publication failures in a small stable BreachSAFE namespace. Never branch on
   human error text.
+- Bound encoded JSON before parsing; enforce depth, duplicate-key, and exact case-sensitive field
+  gates before typed decoding. Do not put JSON tags on composition types or echo filesystem paths in
+  receipts.
 - Keep stdout deterministic and machine-readable; send bounded, redacted diagnostics to stderr.
 - Keep the exact CBOM bytes separate from the report projection. If issue #4 admits the official
   CycloneDX Go module, isolate only the minimal version-sensitive projection needed by the report;
