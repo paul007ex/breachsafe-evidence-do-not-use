@@ -394,9 +394,12 @@ func verifyExecutable(path string, expected Identity, operation Operation) error
 		_ = file.Close()
 		return newError(CodeIdentity, operation, fmt.Errorf("stat executable: %w", statErr))
 	}
-	if !info.Mode().IsRegular() || info.Mode().Perm()&0o111 == 0 || info.Size() != expected.ArtifactSize {
+	permissions := info.Mode().Perm()
+	unsafeMode := info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0
+	if !info.Mode().IsRegular() || permissions&0o100 == 0 || permissions&0o022 != 0 || unsafeMode ||
+		info.Size() != expected.ArtifactSize {
 		_ = file.Close()
-		return newError(CodeIdentity, operation, errors.New("executable type, mode, or size did not match approved artifact"))
+		return newError(CodeIdentity, operation, errors.New("executable type, safe mode, or size did not match approved artifact"))
 	}
 	hash := sha256.New()
 	_, copyErr := io.Copy(hash, file)

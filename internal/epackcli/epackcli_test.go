@@ -262,6 +262,23 @@ func TestNewRejectsSymlinkExecutable(t *testing.T) {
 	}
 }
 
+func TestNewRejectsUnsafeExecutableMode(t *testing.T) {
+	t.Parallel()
+
+	setup := newTestSetup(t)
+	// #nosec G302 -- this test deliberately creates a group-writable executable to prove rejection.
+	if err := os.Chmod(setup.config.Executable, 0o775); err != nil {
+		t.Fatal(err)
+	}
+	client, err := newWithIdentity(context.Background(), setup.config, setup.expected)
+	if client != nil || CodeOf(err) != CodeIdentity {
+		t.Fatalf("New() = %#v, %v; want unsafe-mode rejection", client, err)
+	}
+	if _, statErr := os.Stat(filepath.Join(setup.config.WorkingDirectory, ".helper-version-argv.json")); !os.IsNotExist(statErr) {
+		t.Fatalf("version child ran before executable mode passed: %v", statErr)
+	}
+}
+
 func TestBuildRechecksExecutableIdentityBeforeLaunch(t *testing.T) {
 	t.Parallel()
 
