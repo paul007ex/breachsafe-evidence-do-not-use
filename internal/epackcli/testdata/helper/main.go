@@ -76,6 +76,9 @@ func writeVersion(mode string) {
 		"arch":               runtime.GOARCH,
 		"components_enabled": false,
 	}
+	if mode == "missing-components-field" {
+		delete(result, "components_enabled")
+	}
 	writeJSON(result)
 }
 
@@ -116,6 +119,12 @@ func writeVerify(mode string) {
 	}
 	if mode == "verify-extra-field" {
 		result["unexpected"] = true
+	}
+	if mode == "verify-missing-attestation-count" {
+		delete(result, "attestation_count")
+	}
+	if mode == "verify-missing-pack-digest-error" {
+		delete(result, "pack_digest_error")
 	}
 	writeJSON(result)
 }

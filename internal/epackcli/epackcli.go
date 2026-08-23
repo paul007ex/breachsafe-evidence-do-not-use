@@ -97,7 +97,7 @@ type versionResult struct {
 	GoVersion         string `json:"go_version"`
 	OS                string `json:"os"`
 	Arch              string `json:"arch"`
-	ComponentsEnabled bool   `json:"components_enabled"`
+	ComponentsEnabled *bool  `json:"components_enabled"`
 }
 
 type buildResult struct {
@@ -110,10 +110,10 @@ type verifyResult struct {
 	Stream            string          `json:"stream"`
 	PackDigest        string          `json:"pack_digest"`
 	ArtifactCount     int             `json:"artifact_count"`
-	AttestationCount  int             `json:"attestation_count"`
+	AttestationCount  *int            `json:"attestation_count"`
 	Attestations      json.RawMessage `json:"attestations"`
 	ArtifactErrors    json.RawMessage `json:"artifact_errors"`
-	PackDigestError   string          `json:"pack_digest_error"`
+	PackDigestError   *string         `json:"pack_digest_error"`
 	AttestationErrors json.RawMessage `json:"attestation_errors"`
 	EmbeddedErrors    json.RawMessage `json:"embedded_errors"`
 }
@@ -466,12 +466,14 @@ func identityMatches(discovered versionResult, expected Identity) bool {
 	return discovered.Version == expected.Version && discovered.Commit == expected.Commit &&
 		discovered.BuildDate == expected.BuildDate && discovered.GoVersion == expected.GoVersion &&
 		discovered.OS == expected.OS && discovered.Arch == expected.Arch &&
-		discovered.ComponentsEnabled == expected.ComponentsEnabled
+		discovered.ComponentsEnabled != nil &&
+		*discovered.ComponentsEnabled == expected.ComponentsEnabled
 }
 
 func validateVerifyResult(result verifyResult, stream string) error {
 	if !result.Verified || result.Stream != stream || result.ArtifactCount != 3 ||
-		result.AttestationCount != 0 || result.PackDigestError != "" || !validPackDigest(result.PackDigest) ||
+		result.AttestationCount == nil || *result.AttestationCount != 0 ||
+		result.PackDigestError == nil || *result.PackDigestError != "" || !validPackDigest(result.PackDigest) ||
 		!isJSONNull(result.Attestations) || !isJSONNull(result.ArtifactErrors) ||
 		!isJSONNull(result.AttestationErrors) || !isJSONNull(result.EmbeddedErrors) {
 		return errors.New("integrity verification result violated the pinned v0.3.0 contract")

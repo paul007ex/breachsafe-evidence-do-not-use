@@ -177,6 +177,12 @@ func TestNewRejectsNativeVersionDriftAndMalformedJSON(t *testing.T) {
 				writeMode(t, setup.config.WorkingDirectory, "malformed-version")
 			},
 		},
+		{
+			name: "missing false-valued identity field",
+			configure: func(t *testing.T, setup *testSetup) {
+				writeMode(t, setup.config.WorkingDirectory, "missing-components-field")
+			},
+		},
 	} {
 		test := test
 		t.Run(test.name, func(t *testing.T) {
@@ -289,6 +295,8 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 		{mode: "missing-output", want: CodeProtocol},
 		{mode: "verify-contract", want: CodeProtocol},
 		{mode: "verify-extra-field", want: CodeProtocol},
+		{mode: "verify-missing-attestation-count", want: CodeProtocol},
+		{mode: "verify-missing-pack-digest-error", want: CodeProtocol},
 		{mode: "stderr-overflow", want: CodeBuild},
 		{mode: "stderr-secret-overflow", want: CodeBuild},
 		{mode: "stdout-overflow", want: CodeOutputLimit},
