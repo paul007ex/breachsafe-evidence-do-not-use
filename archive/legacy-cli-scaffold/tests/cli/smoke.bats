@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #
 # Black-box CLI smoke tests for BreachSAFE Evidence, driven through the INSTALLED
 # console script (not the Python API). bats-core is provided by the

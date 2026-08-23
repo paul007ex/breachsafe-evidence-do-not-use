@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Property-based tests for BreachSAFE Evidence pure functions.
 
 These use hypothesis to assert invariants that must hold for ALL inputs, not

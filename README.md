@@ -1,83 +1,101 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # BreachSAFE Evidence
 
-Render source-neutral BreachSAFE evidence reports and invoke pinned upstream `epack` where a portable
-Evidence Pack is required.
+BreachSAFE Evidence is a source-available BreachSAFE Enterprise Go module and CLI for turning an
+exact, caller-supplied CycloneDX CBOM and optional digest-linked derived facts into:
 
-Upstream `epack` is the sole implementation for pack building, manifests, path validation, hashing,
-ZIP handling, verification, extraction, merge, signing, components, locks, registries, and remotes.
-This project adds only domain capability that `epack` does not provide, initially the shared
-ReportLab PDF report and a minimal Python process invocation. It contains no BagIt or custom pack
-fallback.
+- one honest, source-neutral PDF for an authorized BreachSAFE product host; and
+- when requested by an entitled host, one standard verified `.epack` for Enterprise handoff.
 
-Open source under **Apache-2.0**.
+It imports pinned public [`locktivity/epack`](https://github.com/locktivity/epack) Go packages for
+all Evidence Pack mechanics. It does not fork epack, copy its internals, invent another manifest, or
+implement a fallback archive.
 
-A BreachSAFE Quantum Platform (BQP) `python-cli` component, scaffolded from
-[`paul007ex/breachsafe-common/scaffold`](https://github.com/paul007ex/breachsafe-common/tree/main/scaffold).
+## Contents
 
-Architecture is tracked in [ADR 0001](docs/decisions/0001-portable-evidence-pack-envelope.md), the
-[system context](docs/architecture/evidence-pack-context.md), and the
-[compatibility record](docs/compatibility/evidence-pack-v1.md). The ADR remains Proposed while its
-conformance and isolated-component-execution gates are open; the epack-only ownership rule is fixed.
+- [Boundary](#boundary)
+- [Architecture](#architecture)
+- [Current state](#current-state)
+- [License](#license)
 
-## Requirements
+## Boundary
 
-- Python 3.14
-- [`uv`](https://github.com/astral-sh/uv)
-
-## Develop
-
-```bash
-just setup            # uv venv --python 3.14 + uv pip install -e '.[dev]'
-just gates            # lint, format-check, typecheck, arch, test (>= 95% cov), sast, deps, reuse
-uv run breachsafe-evidence
+```text
+QuReddy or another producer -> exact CycloneDX CBOM
+                                      |
+                         |------------+-------------|
+                         v                          v
+             Mint-OSCAL CBOM adapter      breachsafe-evidence (Go)
+               exact OSCAL POA&M          CBOM -> ReportModel -> PDF
+                         |                          |
+                         |------------+-------------|
+                                      v
+                      exact CBOM + OSCAL + PDF bytes
+                                      |
+                         breachsafe-evidence (Go)
+                           public epack APIs
+                              |          |
+                              v          v
+                         exact PDF  verified .epack
+                         download   Enterprise handoff
 ```
 
-## Test harness
+Collection, scanning, orchestration, authorization, interpretation, OSCAL generation, tenancy,
+storage, retention, and signing trust policy are external. TAO remains independent and has no
+runtime, schema, adapter, or milestone edge into this repository.
 
-This repo ships a layered, mostly-black-box test harness:
+The same rendered PDF bytes are used for an authorized standalone download and pack inclusion.
+The PDF presents observed inventory and producer-declared assertions from the exact CBOM, with
+their authority labeled. It does not recompute Mint-OSCAL's readiness, risk, or control mapping;
+Mint-derived conclusions and producer cross-checks require a digest-linked Mint POA&M and remain
+labeled as derived or confirmed. CBOM, JSON, and OSCAL inputs remain byte-for-byte producer
+artifacts. A valid pack proves only the integrity or attestation policy actually verified; it does
+not prove evidence completeness,
+meaning, or compliance. Distribution from a separately licensed product must respect this
+repository's PolyForm terms or use a separately reviewed implementation boundary.
 
-- **Unit** — `just test` (pytest, coverage floor 95%).
-- **Property** — `tests/property/` (hypothesis) invariants over generated inputs.
-- **Black-box CLI** — `just test-cli` runs `tests/cli/*.bats` (bats-core) against the installed
-  `breachsafe-evidence` console script. bats is provided by the breachsafe-container image; install
-  locally with `brew install bats-core`.
-- **Architecture** — `just arch` (import-linter contracts in `pyproject.toml`).
-- **Reporting** — `just test-report` writes `.allure-results`; the Allure CLI viewer ships in the
-  workbench image (`allure serve .allure-results`).
-- **Fuzzing** — atheris harnesses in `tests/fuzz/` (see below).
-- **Mutation (opt-in)** — `just mutate` (mutmut) for security/validation-critical modules.
+## Architecture
 
-## Run
+- [ADR 0001: Go-native compiler over public epack APIs](docs/decisions/0001-portable-evidence-pack-envelope.md)
+- [System and package context](docs/architecture/evidence-pack-context.md)
+- [Pinned compatibility record](docs/compatibility/evidence-pack-v1.md)
+- [Delivery requirements](docs/requirements/evidence-pack-plan.md)
+- [Documentation index](docs/README.md)
+- [Architecture issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
+- [Go foundation issue #18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
+- [Product-host PDF integration issue #19](https://github.com/paul007ex/breachsafe-evidence/issues/19)
 
-```bash
-uv run breachsafe-evidence
-# or
-uv run python -m breachsafe_evidence
-```
+The design pattern is an artifact compiler pipeline with a functional core, a thin imperative CLI,
+and one narrow compatibility seam around the pre-1.0 epack API. BreachSAFE packages remain internal
+until a named external Go caller justifies a reviewed public contract. The official `epack-core`
+binary is an independent interoperability oracle, not a runtime dependency.
 
-## Security posture & fuzzing
+## Current state
 
-This repo carries a SHA-pinned, least-privilege security-posture layer:
+Architecture is accepted; product implementation has not begun. The inherited scaffold is retired
+and preserved only as a non-runtime archive. Issue #18 must establish the active Go foundation
+before report or pack code is added. The Go PDF renderer remains a separate, evidence-gated
+dependency choice under issue #5.
 
-- **OpenSSF Scorecard** and **CodeQL** (`security-extended`) run on a schedule and on PRs.
-- **Fuzzing** uses shared [Atheris](https://github.com/google/atheris) harnesses in
-  [`tests/fuzz/`](tests/fuzz/), consumed by two tiers: **ClusterFuzzLite** runs per-PR in CI for
-  every repo; **Google OSS-Fuzz** provides hosted continuous fuzzing for Apache/OSS repos after a
-  one-time onboarding PR (`oss-fuzz/`, generated for Apache repos only). PolyForm repos rely on
-  ClusterFuzzLite. Write a harness once; both tiers use it.
-- **Commit `uv.lock`.** Run `just lock` and commit the result — CI runs `uv sync --locked` and
-  OpenSSF Scorecard's Pinned-Dependencies check both require a committed lockfile.
-
-## Contributing
-
-Read [`CLAUDE.md`](CLAUDE.md) for the inherited invariants and process rules, and
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow. Non-surgical changes require a decision
-record under [`docs/decisions/`](docs/decisions/). Report vulnerabilities per
-[`SECURITY.md`](SECURITY.md).
-
-## Staying in sync with the template
+After the Go foundation lands, the minimum local gates are:
 
 ```bash
-just template-update   # uvx copier update --trust
+go fmt ./...
+go vet ./...
+go test ./...
+go test -race ./...
+go mod verify
+govulncheck ./...
+reuse lint
 ```
+
+See [CLAUDE.md](CLAUDE.md) for repository invariants and
+[CONTRIBUTING.md](CONTRIBUTING.md) for the issue/branch/PR workflow.
+
+## License
+
+All BreachSAFE-owned files are licensed under
+`PolyForm-Noncommercial-1.0.0`. This repository is source-available for permitted noncommercial use;
+it is not open source, and commercial use requires a separate license from BreachSAFE. Third-party
+material keeps its own license and attribution. Historical Apache-2.0 grants remain effective for
+copies previously received under those terms; the current license does not revoke them.

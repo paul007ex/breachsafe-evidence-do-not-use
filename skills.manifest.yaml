@@ -1,18 +1,19 @@
-# SPDX-License-Identifier: Apache-2.0
-# Default skill set for a python-cli repo. Installed from
-# paul007ex/breachsafe-common/skills via `just skills-sync`. Drift is checked in CI.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Canonical source: paul007ex/breachsafe-common/skills.
 repo: breachsafe-evidence
-archetype: python-cli
+archetype: go-cli-library
 source: https://github.com/paul007ex/breachsafe-common/tree/main/skills
 skills:
+  - breachsafe-pqc-pm
+  - breachsafe-build-vs-buy
   - breachsafe-architecture-review
   - breachsafe-implement
+  - breachsafe-go-engineering
+  - breachsafe-epack-go
+  - breachsafe-cbom
+  - breachsafe-oscal-conformance
+  - breachsafe-test-harness
   - breachsafe-quality-review
-  - breachsafe-pqc-pm
-  - breachsafe-security-audit
-  - breachsafe-release
   - breachsafe-cicd-hygiene
-  - breachsafe-container-hygiene
-  - breachsafe-test-architect
-  - breachsafe-error-handling
-  - breachsafe-docs
+  - breachsafe-release
+  - breachsafe-review-gate

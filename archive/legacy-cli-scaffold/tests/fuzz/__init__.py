@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Atheris fuzz harnesses for BreachSAFE Evidence's untrusted-input parsers.
 
 Each ``fuzz_*.py`` module is a standalone libFuzzer/Atheris entrypoint, not a

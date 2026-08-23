@@ -1,6 +1,6 @@
 #!/bin/bash -eu
 # SPDX-FileCopyrightText: BreachSAFE
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #
 # Google OSS-Fuzz build script (Apache/OSS repos only). Runs inside
 # base-builder-python with $SRC/project as the working directory and $OUT as the

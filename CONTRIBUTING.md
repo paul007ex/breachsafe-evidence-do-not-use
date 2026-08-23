@@ -1,101 +1,85 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Contributing to BreachSAFE Evidence
 
-Thanks for considering a contribution. This document covers what you need to know.
+Read [README.md](README.md), [CLAUDE.md](CLAUDE.md), and
+[ADR 0001](docs/decisions/0001-portable-evidence-pack-envelope.md) before changing the repository.
 
 ## Contents
 
-1. [Before you contribute](#1-before-you-contribute)
-2. [Set up a development environment](#2-set-up-a-development-environment)
-3. [Workflow](#3-workflow)
-4. [Change governance](#4-change-governance)
-5. [Coding style](#5-coding-style)
-6. [Testing](#6-testing)
-7. [Dependencies](#7-dependencies)
-8. [Security](#8-security)
-9. [Commits](#9-commits)
-10. [License](#10-license)
-11. [Code of Conduct](#11-code-of-conduct)
+- [Current gate](#current-gate)
+- [Workflow](#workflow)
+- [Change governance](#change-governance)
+- [Go baseline and style](#go-baseline-and-style)
+- [Required gates](#required-gates)
+- [Dependencies](#dependencies)
+- [Security and license](#security-and-license)
 
-## 1. Before you contribute
+## Current gate
 
-Read `README.md` (what BreachSAFE Evidence is), `CLAUDE.md` (the inherited invariants and
-process rules), and this file before writing code.
+The Go architecture is accepted, but the active Go foundation has not landed. Issue
+[#18](https://github.com/paul007ex/breachsafe-evidence/issues/18) owns that foundation after the
+retired scaffold moves into its historical archive. Do not add report, pack, or other product
+behavior until it closes. Material under `archive/legacy-cli-scaffold/` is historical reference
+only; never import, execute, package, test, release, or extend it.
 
-## 2. Set up a development environment
+## Workflow
+
+1. Open or select a GitHub issue before non-trivial work.
+2. Branch from `main` using `<type>/<issue>-<description>`.
+3. Keep one concern per PR and link the issue.
+4. Pressure-test dependencies and major designs beneath `/tmp/go-pressuretest/`.
+5. Run every applicable gate and report PASS, FAIL, or NOT RUN with a reason.
+6. Use Conventional Commits and a DCO sign-off.
+7. Open a PR; never commit directly to `main`.
+
+## Change governance
+
+A change is non-surgical when it exceeds roughly 150 lines or eight files, carries a `major` label,
+or touches a core path. Record the decision before code under `docs/decisions/`, using the template.
+The ADR must include a scored options table, a steelman and kill shot for serious alternatives,
+pressure-test evidence, consequences, and falsifiable acceptance gates.
+
+## Go baseline and style
+
+- Go `1.26.0`, matching the pinned epack module baseline.
+- Apply `breachsafe-go-engineering` and `breachsafe-epack-go` from `breachsafe-common`.
+- Keep `main.go` tiny and package by capability.
+- Pass `context.Context` through blocking operations; preserve error identity with `%w`.
+- Bound all untrusted inputs and outputs; keep diagnostics structured and redacted.
+- Document exported symbols; avoid global mutable state, speculative interfaces, framework layers,
+  and imports of epack internals.
+- Every first-party file carries `SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`.
+
+## Required gates
+
+After issue #18 makes the foundation executable, run at least:
 
 ```bash
-git clone https://github.com/paul007ex/breachsafe-evidence.git
-cd breachsafe-evidence
-
-# Install uv if you don't have it: https://github.com/astral-sh/uv
-just setup            # uv venv --python 3.14 + uv pip install -e '.[dev]'
-
-# Verify
-uv run breachsafe-evidence --help || uv run python -m breachsafe_evidence
-just gates            # full local gate suite
+go fmt ./...
+go vet ./...
+go test ./...
+go test -race ./...
+go mod verify
+govulncheck ./...
+reuse lint
+git diff --check
 ```
 
-Python **3.14** is the baseline for every command, venv, hook, script, and
-test. There is no fallback to an older interpreter.
+Untrusted parsers require focused fuzz targets. epack integration requires an import guard, real
+artifact exact-byte round trips, asserted vector discovery, and independent verification with the
+pinned official core binary. PDF work also requires extracted-text and rendered-page image
+inspection.
 
-## 3. Workflow
+## Dependencies
 
-1. **Open an issue first** for non-trivial changes.
-2. **Branch from `main`** (`<type>/<short-description>`, e.g. `feat/foo`, `fix/bar`).
-3. **One thing per PR.**
-4. **Run the gates locally** before pushing: `just gates`.
-5. **Open a PR** and fill out the template. The audit checklist is non-negotiable.
-6. **Never commit directly to `main`.**
+Every runtime dependency needs an issue-backed justification, exact version and source pin,
+maintainer/activity review, redistribution-compatible license, vulnerability and transitive-graph
+review, supported Go/toolchain proof, and evidence that it replaces meaningful local code. A PDF
+library must pass issue #5; appearing in a spike does not admit it.
 
-## 4. Change governance
+## Security and license
 
-Any change that is **not surgical** (diff > ~150 LOC or > ~8 files, labelled `major`, or
-touching a designated core path) requires a **decision record** in `docs/decisions/` before
-code. Copy `docs/decisions/TEMPLATE.md`; it must contain a scored `## Options (A/B/C scored)`
-comparison, a `## Steelman`, and `## Pressure-test evidence` from an isolated `/tmp` run. CI
-blocks the PR if the record is missing or malformed.
-
-## 5. Coding style
-
-- Python 3.14, typed (`mypy --strict`), formatted (`ruff format`), linted (`ruff check`)
-- Every public function has a Google-style docstring
-- Specific exceptions, not bare `except` or broad `except Exception`
-- Subprocess: list-form args, explicit `timeout`, `shell=False`
-- All datetimes timezone-aware UTC
-- an `SPDX-License-Identifier` header set to `Apache-2.0` on every source file (`reuse lint` enforces this)
-
-## 6. Testing
-
-- Every test runs every time. No `@pytest.mark.skip` carve-outs.
-- Coverage minimum is **95%**, enforced by `just test`.
-- Error paths and boundary values are tested, not just happy paths.
-
-## 7. Dependencies
-
-Adding a runtime dependency requires PR justification: it must replace meaningful code, be
-actively maintained, carry a redistribution-compatible license (no GPL/AGPL/LGPL), and have a
-recognizable maintainer. `pip-audit` must pass.
-
-## 8. Security
-
-If you find a vulnerability, **do not open a public issue.** See [`SECURITY.md`](SECURITY.md).
-Insecure shortcuts are forbidden even when requested.
-
-## 9. Commits
-
-Conventional Commits: `<type>(<scope>): <subject>`. Types: `feat`, `fix`, `docs`, `test`,
-`refactor`, `build`, `ci`, `chore`, `perf`, `security`.
-
-## 10. License
-
-By contributing you confirm you have authority to contribute the material and agree it is
-licensed under **Apache-2.0**. Every first-party source file carries:
-
-```
-SPDX-License-Identifier: Apache-2.0
-```
-
-## 11. Code of Conduct
-
-See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Be respectful, assume good faith, focus on the code.
+Report vulnerabilities privately through [GitHub Security Advisories](SECURITY.md). By
+contributing, you confirm authority to license your contribution under
+`PolyForm-Noncommercial-1.0.0`, provide accurate provenance for third-party material, and agree to
+the [Code of Conduct](CODE_OF_CONDUCT.md).

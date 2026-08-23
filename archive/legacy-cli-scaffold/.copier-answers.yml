@@ -6,7 +6,7 @@ container_tag: 3.14-openssl3.5.7
 coverage_min: 95
 description: Build and validate portable, source-neutral BreachSAFE evidence packs.
 github_owner: paul007ex
-license: Apache-2.0
+license: PolyForm-Noncommercial-1.0.0
 module_name: breachsafe_evidence
 project_name: BreachSAFE Evidence
 project_slug: breachsafe-evidence

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: BreachSAFE
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #
 # Google OSS-Fuzz build image (hosted continuous fuzzing; Apache/OSS repos only).
 # During onboarding these oss-fuzz/ files are copied into
