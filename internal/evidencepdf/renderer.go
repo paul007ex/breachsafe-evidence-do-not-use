@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-// Package pdf is the thin, direct codeberg FPDF adapter for the fixed
+// Package evidencepdf is the thin, direct codeberg FPDF adapter for the fixed
 // Community Single-Scan evidence report contract.
-package pdf
+package evidencepdf
 
 import (
 	"bytes"
@@ -49,10 +49,10 @@ func (renderer *Renderer) Ready() bool { return renderer != nil }
 
 func (renderer *Renderer) Render(ctx context.Context, model evidence.CommunitySingleScan) (evidence.Document, error) {
 	if renderer == nil {
-		return evidence.Document{}, fault.New(fault.CodeInvalidInput, "pdf.render", "renderer", "renderer is required")
+		return evidence.Document{}, fault.New(fault.CodeInvalidInput, "evidencepdf.render", "renderer", "renderer is required")
 	}
 	if err := ctx.Err(); err != nil {
-		return evidence.Document{}, fault.Wrap(fault.CodeCanceled, "pdf.render", err)
+		return evidence.Document{}, fault.Wrap(fault.CodeCanceled, "evidencepdf.render", err)
 	}
 	model = evidence.Canonicalize(model)
 	if err := evidence.Validate(ctx, model, evidence.DefaultLimits()); err != nil {
@@ -83,7 +83,7 @@ func (renderer *Renderer) Render(ctx context.Context, model evidence.CommunitySi
 	pdf.AddUTF8FontFromBytes(fontFamily, "B", gobold.TTF)
 	pdf.RegisterImageOptionsReader(helmetImageName, fpdf.ImageOptions{ImageType: "PNG"}, bytes.NewReader(assets.HelmetPNG()))
 	if err := pdf.Error(); err != nil {
-		return evidence.Document{}, fault.Wrap(fault.CodeRenderFailed, "pdf.fonts", err)
+		return evidence.Document{}, fault.Wrap(fault.CodeRenderFailed, "evidencepdf.fonts", err)
 	}
 
 	metadataTime := model.Identity.GeneratedAt.UTC()
@@ -102,22 +102,22 @@ func (renderer *Renderer) Render(ctx context.Context, model evidence.CommunitySi
 		return evidence.Document{}, err
 	}
 	if err := pdf.Error(); err != nil {
-		return evidence.Document{}, fault.Wrap(fault.CodeRenderFailed, "pdf.compose", err)
+		return evidence.Document{}, fault.Wrap(fault.CodeRenderFailed, "evidencepdf.compose", err)
 	}
 	if err := ctx.Err(); err != nil {
-		return evidence.Document{}, fault.Wrap(fault.CodeCanceled, "pdf.render", err)
+		return evidence.Document{}, fault.Wrap(fault.CodeCanceled, "evidencepdf.render", err)
 	}
 
 	pages := pdf.PageNo()
 	var output bytes.Buffer
 	if err := pdf.Output(&output); err != nil {
-		return evidence.Document{}, fault.Wrap(fault.CodeRenderFailed, "pdf.output", err)
+		return evidence.Document{}, fault.Wrap(fault.CodeRenderFailed, "evidencepdf.output", err)
 	}
 	if output.Len() > 100<<20 {
-		return evidence.Document{}, fault.Format(fault.CodeLimitExceeded, "pdf.output", "pdf_bytes", "got %d; maximum is %d", output.Len(), 100<<20)
+		return evidence.Document{}, fault.Format(fault.CodeLimitExceeded, "evidencepdf.output", "pdf_bytes", "got %d; maximum is %d", output.Len(), 100<<20)
 	}
 	if err := ctx.Err(); err != nil {
-		return evidence.Document{}, fault.Wrap(fault.CodeCanceled, "pdf.render", err)
+		return evidence.Document{}, fault.Wrap(fault.CodeCanceled, "evidencepdf.render", err)
 	}
 	return evidence.Document{
 		Bytes: output.Bytes(), MediaType: mediaType, Pages: pages,
@@ -132,11 +132,11 @@ func parseIcons() (map[assets.IconName]fpdf.SVGBasicType, error) {
 	for _, name := range []assets.IconName{assets.IconShieldCheck, assets.IconScan, assets.IconAlert, assets.IconDownload} {
 		data, err := assets.IconSVG(name)
 		if err != nil {
-			return nil, fault.Wrap(fault.CodeRenderFailed, "pdf.assets", err)
+			return nil, fault.Wrap(fault.CodeRenderFailed, "evidencepdf.assets", err)
 		}
 		icon, err := fpdf.SVGBasicParse(data)
 		if err != nil {
-			return nil, fault.Wrap(fault.CodeRenderFailed, "pdf.assets", err)
+			return nil, fault.Wrap(fault.CodeRenderFailed, "evidencepdf.assets", err)
 		}
 		result[name] = icon
 	}
@@ -146,7 +146,7 @@ func parseIcons() (map[assets.IconName]fpdf.SVGBasicType, error) {
 func ensureGlyphCoverage(ctx context.Context, model evidence.CommunitySingleScan) error {
 	data, err := json.Marshal(model)
 	if err != nil {
-		return fault.Wrap(fault.CodeInvalidInput, "pdf.font_preflight", err)
+		return fault.Wrap(fault.CodeInvalidInput, "evidencepdf.font_preflight", err)
 	}
 	fonts := []struct {
 		name string
@@ -158,21 +158,21 @@ func ensureGlyphCoverage(ctx context.Context, model evidence.CommunitySingleScan
 	for _, fontData := range fonts {
 		font, parseErr := sfnt.Parse(fontData.data)
 		if parseErr != nil {
-			return fault.WrapField(fault.CodeRenderFailed, "pdf.font_preflight", fontData.name, parseErr)
+			return fault.WrapField(fault.CodeRenderFailed, "evidencepdf.font_preflight", fontData.name, parseErr)
 		}
 		var buffer sfnt.Buffer
 		for index, valueRune := range string(data) {
 			if index%2048 == 0 {
 				if err := ctx.Err(); err != nil {
-					return fault.Wrap(fault.CodeCanceled, "pdf.font_preflight", err)
+					return fault.Wrap(fault.CodeCanceled, "evidencepdf.font_preflight", err)
 				}
 			}
 			glyph, glyphErr := font.GlyphIndex(&buffer, valueRune)
 			if glyphErr != nil {
-				return fault.WrapField(fault.CodeRenderFailed, "pdf.font_preflight", fontData.name, glyphErr)
+				return fault.WrapField(fault.CodeRenderFailed, "evidencepdf.font_preflight", fontData.name, glyphErr)
 			}
 			if glyph == 0 {
-				return fault.New(fault.CodeInvalidInput, "pdf.font_preflight", "text", fmt.Sprintf("bundled %s font does not support U+%04X", fontData.name, valueRune))
+				return fault.New(fault.CodeInvalidInput, "evidencepdf.font_preflight", "text", fmt.Sprintf("bundled %s font does not support U+%04X", fontData.name, valueRune))
 			}
 		}
 	}

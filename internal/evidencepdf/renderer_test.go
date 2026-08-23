@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-package pdf_test
+package evidencepdf_test
 
 import (
 	"context"
@@ -16,13 +16,13 @@ import (
 
 	"github.com/paul007ex/breachsafe-evidence/internal/admission"
 	"github.com/paul007ex/breachsafe-evidence/internal/evidence"
+	"github.com/paul007ex/breachsafe-evidence/internal/evidencepdf"
 	"github.com/paul007ex/breachsafe-evidence/internal/fault"
-	"github.com/paul007ex/breachsafe-evidence/internal/pdf"
 )
 
 func TestFullReportIsDeterministicAndExtractable(t *testing.T) {
 	model := admittedModel(t)
-	renderer := pdf.New("test", "deadbeef")
+	renderer := evidencepdf.New("test", "deadbeef")
 	first, err := renderer.Render(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
@@ -82,7 +82,7 @@ func TestLetterGrayscaleProfileRendersAsLetterAndGray(t *testing.T) {
 	model := admittedModel(t)
 	model.RenderOptions.PageSize = evidence.PageLetter
 	model.RenderOptions.ColorMode = evidence.ColorGrayscale
-	document, err := pdf.New("test", "").Render(context.Background(), model)
+	document, err := evidencepdf.New("test", "").Render(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestLetterGrayscaleProfileRendersAsLetterAndGray(t *testing.T) {
 
 func TestRendererSupportsConcurrentIndependentDocuments(t *testing.T) {
 	model := admittedModel(t)
-	renderer := pdf.New("concurrency", "")
+	renderer := evidencepdf.New("concurrency", "")
 	want, err := renderer.Render(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
@@ -161,7 +161,7 @@ func TestLongFindingAndManyRowsPaginateWithoutOmission(t *testing.T) {
 	model.Findings.OmittedCount = 0
 	model.Findings.SelectionRule = ""
 	model.Findings.AuthoritativeArtifactRef = ""
-	document, err := pdf.New("pagination", "").Render(context.Background(), model)
+	document, err := evidencepdf.New("pagination", "").Render(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,7 +195,7 @@ func TestOverheightInventoryAndErrorCardsPaginateWithoutOmission(t *testing.T) {
 		Description: "ERROR-CARD-START " + strings.Repeat("bounded-error-evidence ", 520) + " ERROR-CARD-END",
 		SubjectRef:  model.Subject.ID,
 	}}
-	document, err := pdf.New("cell-pressure", "").Render(context.Background(), model)
+	document, err := evidencepdf.New("cell-pressure", "").Render(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,12 +225,12 @@ func TestHardPageLimitFailsClosed(t *testing.T) {
 	model.Findings.OmittedCount = 0
 	model.Findings.SelectionRule = ""
 	model.Findings.AuthoritativeArtifactRef = ""
-	_, err := pdf.New("page-limit", "").Render(context.Background(), model)
+	_, err := evidencepdf.New("page-limit", "").Render(context.Background(), model)
 	if err == nil || fault.CodeOf(err) != fault.CodeLimitExceeded {
 		t.Fatalf("expected LIMIT_EXCEEDED, got %v", err)
 	}
 	var typed *fault.Error
-	if !errors.As(err, &typed) || typed.Op != "pdf.paginate" || typed.Field != "pages" {
+	if !errors.As(err, &typed) || typed.Op != "evidencepdf.paginate" || typed.Field != "pages" {
 		t.Fatalf("unexpected page-limit error: %v", err)
 	}
 }
@@ -238,7 +238,7 @@ func TestHardPageLimitFailsClosed(t *testing.T) {
 func TestMarkupAndPDFControlWordsRemainLiteral(t *testing.T) {
 	model := admittedModel(t)
 	model.Findings.Items[0].Description = `MARKUP-START <script>alert("x")</script> /JavaScript /OpenAction endobj %%EOF MARKUP-END`
-	document, err := pdf.New("inert", "").Render(context.Background(), model)
+	document, err := evidencepdf.New("inert", "").Render(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,14 +257,14 @@ func TestMarkupAndPDFControlWordsRemainLiteral(t *testing.T) {
 func TestUnsupportedGlyphAndCancellationFailExplicitly(t *testing.T) {
 	model := admittedModel(t)
 	model.Identity.Name += " 😀"
-	_, err := pdf.New("glyph", "").Render(context.Background(), model)
+	_, err := evidencepdf.New("glyph", "").Render(context.Background(), model)
 	if err == nil || fault.CodeOf(err) != fault.CodeInvalidInput {
 		t.Fatalf("unsupported glyph error = %v", err)
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err = pdf.New("cancel", "").Render(ctx, admittedModel(t))
+	_, err = evidencepdf.New("cancel", "").Render(ctx, admittedModel(t))
 	if err == nil || fault.CodeOf(err) != fault.CodeCanceled {
 		t.Fatalf("cancellation error = %v", err)
 	}
@@ -328,7 +328,7 @@ func pdfInfo(t *testing.T, path string) string {
 
 func BenchmarkRenderFullCommunityReport(b *testing.B) {
 	model := admittedModel(b)
-	renderer := pdf.New("benchmark", "")
+	renderer := evidencepdf.New("benchmark", "")
 	b.ReportAllocs()
 	for range b.N {
 		document, err := renderer.Render(context.Background(), model)

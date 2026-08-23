@@ -12,8 +12,8 @@ import (
 
 	"github.com/paul007ex/breachsafe-evidence/internal/admission"
 	"github.com/paul007ex/breachsafe-evidence/internal/evidence"
+	"github.com/paul007ex/breachsafe-evidence/internal/evidencepdf"
 	"github.com/paul007ex/breachsafe-evidence/internal/fault"
-	"github.com/paul007ex/breachsafe-evidence/internal/pdf"
 )
 
 func TestRenderFilesWritesExactNoClobberPair(t *testing.T) {
@@ -27,7 +27,7 @@ func TestRenderFilesWritesExactNoClobberPair(t *testing.T) {
 		PDFPath:      pdfPath, ResultPath: resultPath,
 	}
 	build := Build{GeneratorVersion: "test", GeneratorCommit: "deadbeef"}
-	result, err := RenderFiles(context.Background(), request, pdf.New("test", "deadbeef"), admission.DefaultLimits(), build)
+	result, err := RenderFiles(context.Background(), request, evidencepdf.New("test", "deadbeef"), admission.DefaultLimits(), build)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestRenderFilesWritesExactNoClobberPair(t *testing.T) {
 			t.Fatalf("%s mode = %o", path, info.Mode().Perm())
 		}
 	}
-	_, err = RenderFiles(context.Background(), request, pdf.New("test", "deadbeef"), admission.DefaultLimits(), build)
+	_, err = RenderFiles(context.Background(), request, evidencepdf.New("test", "deadbeef"), admission.DefaultLimits(), build)
 	assertFaultCode(t, err, fault.CodeOutputExists)
 }
 
@@ -99,7 +99,7 @@ func TestRenderFilesHonorsCanceledContextBeforeRead(t *testing.T) {
 		CBOMPath:     "../admission/testdata/success.cbom.json",
 		ScanJSONPath: "../admission/testdata/success.scan.json",
 		PDFPath:      filepath.Join(t.TempDir(), "report.pdf"), ResultPath: filepath.Join(t.TempDir(), "result.json"),
-	}, pdf.New("test", ""), admission.DefaultLimits(), Build{})
+	}, evidencepdf.New("test", ""), admission.DefaultLimits(), Build{})
 	assertFaultCode(t, err, fault.CodeCanceled)
 }
 

@@ -14,7 +14,7 @@ internal/admission/        bounded JSON admission and cross-artifact correlation
 internal/assets/           embedded first-party fonts and visual assets
 internal/evidence/         validated renderer-neutral report facts
 internal/evidenceapp/      one admission, one render, one result receipt
-internal/pdf/              A4/Letter layout, design tokens, tables, pagination, FPDF adapter
+internal/evidencepdf/      A4/Letter layout, design tokens, tables, pagination, FPDF adapter
 internal/fault/            stable error categories
 internal/output/           no-clobber PDF/result publication
 examples/                  request fixture
