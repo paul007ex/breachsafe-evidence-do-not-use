@@ -98,6 +98,7 @@ func TestContainerAssemblerRejectsUnsafeShapeWithoutMutation(t *testing.T) {
 	runAssemblerExpectFailure(t, script, "amd64", releaseDir, coreDir, "0.0.0-test",
 		strings.Repeat("a", 40), existingOutput)
 
+	// #nosec G304 -- sentinel is a fixed name inside this test's private temporary directory.
 	contents, err := os.ReadFile(sentinel)
 	if err != nil || string(contents) != "preserve" {
 		t.Fatalf("existing output changed: contents = %q, error = %v", contents, err)
@@ -113,6 +114,7 @@ func TestContainerAssemblerRejectsUnsafeShapeWithoutMutation(t *testing.T) {
 
 func runAssemblerExpectFailure(t *testing.T, script string, args ...string) {
 	t.Helper()
+	// #nosec G204 -- the repository-owned script and every argument are fixed or test-owned values.
 	command := exec.Command("bash", append([]string{script}, args...)...)
 	output, err := command.CombinedOutput()
 	if err == nil {
