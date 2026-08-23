@@ -7,9 +7,10 @@ exact, caller-supplied CycloneDX CBOM and optional digest-linked derived facts i
 - one honest, source-neutral PDF for an authorized BreachSAFE product host; and
 - when requested by an entitled host, one standard verified `.epack` for Enterprise handoff.
 
-It imports pinned public [`locktivity/epack`](https://github.com/locktivity/epack) Go packages for
-all Evidence Pack mechanics. It does not fork epack, copy its internals, invent another manifest, or
-implement a fallback archive.
+It invokes a pinned official, components-disabled
+[`locktivity/epack`](https://github.com/locktivity/epack) core executable for all Evidence Pack
+mechanics. It does not fork ePack, copy its internals, import its Go module in M0, invent another
+manifest, or implement a fallback archive.
 
 ## Contents
 
@@ -33,7 +34,8 @@ QuReddy or another producer -> exact CycloneDX CBOM
                       exact CBOM + OSCAL + PDF bytes
                                       |
                          breachsafe-evidence (Go)
-                           public epack APIs
+                      admission -> pinned epack-core
+                           verify -> publish
                               |          |
                               v          v
                          exact PDF  verified .epack
@@ -48,15 +50,17 @@ The same rendered PDF bytes are used for an authorized standalone download and p
 The PDF presents observed inventory and producer-declared assertions from the exact CBOM, with
 their authority labeled. It does not recompute Mint-OSCAL's readiness, risk, or control mapping;
 Mint-derived conclusions and producer cross-checks require a digest-linked Mint POA&M and remain
-labeled as derived or confirmed. CBOM, JSON, and OSCAL inputs remain byte-for-byte producer
-artifacts. A valid pack proves only the integrity or attestation policy actually verified; it does
-not prove evidence completeness,
-meaning, or compliance. Distribution from a separately licensed product must respect this
-repository's PolyForm terms or use a separately reviewed implementation boundary.
+labeled as derived or confirmed. The current Mint artifact does not embed its source CBOM digest;
+[mint-oscal #126](https://github.com/paul007ex/breachsafe-mint-oscal/issues/126) blocks that M2 claim.
+CBOM, JSON, and OSCAL inputs remain byte-for-byte producer artifacts. A valid pack proves only the
+integrity or attestation policy actually verified; it does not prove evidence completeness, meaning,
+or compliance. Distribution from a separately licensed product must respect this repository's
+PolyForm terms or use a separately reviewed implementation boundary.
 
 ## Architecture
 
-- [ADR 0001: Go-native compiler over public epack APIs](docs/decisions/0001-portable-evidence-pack-envelope.md)
+- [ADR 0002: pinned epack-core process boundary](docs/decisions/0002-use-pinned-epack-core-process-boundary.md)
+- [ADR 0001: superseded direct public API decision](docs/decisions/0001-portable-evidence-pack-envelope.md)
 - [System and package context](docs/architecture/evidence-pack-context.md)
 - [Pinned compatibility record](docs/compatibility/evidence-pack-v1.md)
 - [Delivery requirements](docs/requirements/evidence-pack-plan.md)
@@ -65,17 +69,18 @@ repository's PolyForm terms or use a separately reviewed implementation boundary
 - [Go foundation issue #18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
 - [Product-host PDF integration issue #19](https://github.com/paul007ex/breachsafe-evidence/issues/19)
 
-The design pattern is an artifact compiler pipeline with a functional core, a thin imperative CLI,
-and one narrow compatibility seam around the pre-1.0 epack API. BreachSAFE packages remain internal
-until a named external Go caller justifies a reviewed public contract. The official `epack-core`
-binary is an independent interoperability oracle, not a runtime dependency.
+The design pattern is an artifact compiler pipeline with a functional admission core, a thin
+imperative CLI, and one bounded process seam around the pre-1.0 official core executable.
+BreachSAFE packages remain internal until a named external Go caller justifies a reviewed public
+contract. The official `epack-core` binary is both the selected M0 runtime dependency and the
+interoperability verifier.
 
 ## Current state
 
-Architecture is accepted; product implementation has not begun. The inherited scaffold is retired
-and preserved only as a non-runtime archive. Issue #18 must establish the active Go foundation
-before report or pack code is added. The Go PDF renderer remains a separate, evidence-gated
-dependency choice under issue #5.
+ADR 0002 and the GitHub milestone graph define the selected design; product implementation has not
+begun. The inherited scaffold is retired and preserved only as a non-runtime archive. Issue #18
+must establish the active Go foundation before issue #8 adds pack behavior. The Go PDF renderer
+remains a separate, evidence-gated dependency choice under issue #5.
 
 After the Go foundation lands, the minimum local gates are:
 

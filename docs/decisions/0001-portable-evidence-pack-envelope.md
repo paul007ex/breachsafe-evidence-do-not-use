@@ -2,13 +2,14 @@
 # 0001: Adopt a Go-native evidence compiler over public epack APIs
 
 - **Date:** 2026-08-22
-- **Status:** Accepted; implementation and conformance gates remain open
+- **Status:** Superseded by [ADR 0002](0002-use-pinned-epack-core-process-boundary.md)
 - **Deciders:** BreachSAFE maintainers
 - **Decision issue:** [#17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Foundation issue:** [#18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
 - **Related:** #1, #2, #3, #4, #5, #6, #8, #10, #11, #16, #19
 - **Revision:** Supersedes the unmerged BagIt design and the later external-CLI runtime proposal;
   preserves their artifact-in boundary and rejection of local pack mechanics
+- **Successor:** [ADR 0002: Use a pinned epack-core process boundary](0002-use-pinned-epack-core-process-boundary.md)
 - **Navigation:** [Documentation index](../README.md)
 
 ## Contents
@@ -23,6 +24,9 @@
 - [Consequences](#consequences)
 
 ## Decision
+
+This section records the decision accepted on 2026-08-22. Later executable pressure tests changed
+the selected integration seam. ADR 0002 is current.
 
 Implement `breachsafe-evidence` as one Go 1.26.0 module with a thin CLI. Keep BreachSAFE packages
 internal until a named external Go caller justifies a reviewed public contract. Import the exact

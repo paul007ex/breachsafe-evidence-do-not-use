@@ -14,21 +14,21 @@
 
 ## Repository mission
 
-Build a small Go evidence compiler with a thin CLI. It accepts an already-produced CycloneDX CBOM,
-projects source-declared observations into one human PDF, optionally admits digest-linked governed
-facts from an already-produced Mint-OSCAL POA&M, and composes the exact artifacts into a standard
-Evidence Pack through pinned public
-[`locktivity/epack`](https://github.com/locktivity/epack) Go packages.
+Build a small Go evidence compiler with a thin CLI. It accepts already-produced CycloneDX CBOM,
+OSCAL, and PDF artifacts, enforces a bounded composition contract, and seals the exact bytes into a
+standard Evidence Pack through a pinned official, components-disabled
+[`locktivity/epack`](https://github.com/locktivity/epack) core executable. M1 adds the human PDF
+projection through a separate Go renderer decision.
 
-This repository owns BreachSAFE artifact admission, explicit cross-artifact linkage, report
-semantics, PDF rendering, and its versioned JSON-and-files CLI contract. Upstream epack owns the
-envelope, manifest, path rules, hashing, archive operations, provenance, signing primitives, and
-verification.
+This repository owns BreachSAFE artifact admission, expected digest and correlation-claim policy,
+bounded child execution, report semantics, PDF rendering, atomic publication, and its versioned
+JSON-and-files CLI contract. Upstream ePack owns the envelope, manifest, path rules, hashing, archive
+operations, provenance, signing primitives, and verification.
 
 - Archetype: internal-first Go module plus thin CLI
 - Module: `github.com/paul007ex/breachsafe-evidence`
 - Go baseline: `1.26.0`, matching the pinned epack baseline
-- Architecture decision: [ADR 0001](docs/decisions/0001-portable-evidence-pack-envelope.md)
+- Architecture decision: [ADR 0002](docs/decisions/0002-use-pinned-epack-core-process-boundary.md)
 - Architecture tracker: [issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - Foundation migration: [issue #18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
 
@@ -44,9 +44,11 @@ compatibility, skill, and foundation-plan changes are allowed.
   never describe this repository as open source or commercially reusable under PolyForm.
 - **Go only.** Ship one Go module and CGO-disabled release binaries. Do not add another application
   runtime, FFI bridge, sidecar, wheel, or dual implementation.
-- **Public epack API only.** Pin exact module bytes and import only supported public packages such as
-  `pack`, `pack/builder`, `pack/merge`, `pack/verify`, `sign`, and public typed errors. Never import,
-  copy, vendor, or fork `github.com/locktivity/epack/internal/...`.
+- **Pinned official core only in M0.** Invoke the exact approved, components-disabled `epack-core`
+  executable by absolute path with no shell, controlled argv/environment/working directory, bounded
+  output, caller cancellation, and verified release identity. Do not import ePack Go packages,
+  download binaries at runtime, copy implementation source, or enable components. Direct public Go
+  packages are an ADR-governed fallback only.
 - **No parallel envelope.** Do not add BagIt, a custom manifest, ZIP writer, path policy, hash,
   extractor, merger, signer, verifier, workspace, registry, remote, or fallback format.
 - **Artifact-in.** Collection, tool execution, orchestration, authorization, interpretation, OSCAL
@@ -70,8 +72,8 @@ compatibility, skill, and foundation-plan changes are allowed.
 
 ## Design pattern
 
-Use an **artifact compiler pipeline**: functional core, imperative shell, and one narrow
-anti-corruption seam around the pre-1.0 epack dependency.
+Use an **artifact compiler pipeline**: functional admission core, imperative shell, and one narrow
+anti-corruption seam around the pre-1.0 official core process contract.
 
 ```text
 exact CycloneDX CBOM
@@ -79,25 +81,26 @@ exact CycloneDX CBOM
         `-> external Mint-OSCAL -> exact POA&M
 
 exact CBOM + optional digest-linked POA&M + same PDF
-        -> validate bounds + explicit linkage
-        -> epack public APIs -> reopen + verify -> atomic no-clobber publish
+        -> validate roles + bounds + expected digests + claim state
+        -> pinned epack-core build -> verify -> atomic no-clobber publish
 ```
 
 Keep the command entry point tiny. Package by capability, not generic controller/service/repository
 layers. Keep every BreachSAFE package under `internal/` until a named external Go caller requires a
-reviewed public contract. Keep renderer types out of the report model and epack types behind the
-minimum compatibility seam needed to contain pre-1.0 API drift. Do not wrap public epack calls with
-renamed pass-through methods.
+reviewed public contract. Keep renderer types out of the report model. Keep ePack argv, version,
+diagnostic, and exit behavior inside the minimum process seam needed to contain pre-1.0 drift. Do
+not create a general command runner or mirror the upstream CLI.
 
 Target shape, added only as accepted issues require it:
 
 ```text
 cmd/breachsafe-evidence/main.go       one error/exit boundary
 internal/cli/                         thin commands and versioned machine contract
-internal/build/                       artifact admission, linkage, limits, and composition
+internal/compose/                     artifact admission, linkage, limits, and composition
 internal/report/                      renderer-neutral report facts and validation
 internal/pdf/                         selected Go renderer adapter
-internal/epackapi/                    pinned API compatibility seam
+internal/epackcli/                    pinned fixed process compatibility seam
+internal/publish/                     same-filesystem staging and no-clobber publication
 internal/version/                     build and dependency identity
 testdata/                             license-safe artifacts, vectors, and golden output
 ```
@@ -109,17 +112,21 @@ testdata/                             license-safe artifacts, vectors, and golde
 - Use explicit constructors/options, instance-owned command state, deterministic ordering, and
   numerically bounded inputs/outputs. Issue #3 must admit each limit before implementation. Avoid
   globals, service locators, speculative interfaces, and `any` escape hatches.
-- Preserve error identity with `%w`; classify epack failures through public typed codes and
-  translate once at the CLI boundary. Never branch on message text.
+- Preserve error identity with `%w`; classify child start, cancellation, exit, output-contract,
+  verification, and publication failures in a small stable BreachSAFE namespace. Never branch on
+  human error text.
 - Keep stdout deterministic and machine-readable; send bounded, redacted diagnostics to stderr.
 - Keep the exact CBOM bytes separate from the report projection. If issue #4 admits the official
   CycloneDX Go module, isolate only the minimal version-sensitive projection needed by the report;
   do not wrap or mirror its full model.
 - Render the PDF once and reuse that exact byte sequence for standalone download and pack input.
-- Write to a same-filesystem temporary target, reopen and verify, then atomically publish without
-  clobbering an existing output.
-- Record the Go version, module sums, source commit, epack version/commit, Evidence Pack spec commit,
-  renderer version, binary version, and build commit in release evidence.
+- Invoke an absolute approved executable without a shell. Pass fixed flags and fixed standard
+  artifact destinations, control inherited environment and working directory, bound stdout/stderr,
+  wait for cancellation cleanup, and never perform a runtime binary download.
+- Write to a same-filesystem temporary target, run pinned `epack verify --integrity-only`, then
+  atomically publish without clobbering an existing output.
+- Record the Go version, module/source commit, ePack version/commit/platform SHA-256, Evidence Pack
+  spec commit, renderer version, binary version, and build commit in release evidence.
 
 ## Required gates
 
@@ -138,9 +145,10 @@ reuse lint
 git diff --check
 ```
 
-Also require an import guard, real-artifact exact-byte round trips, independent `epack-core`
-verification, pinned-vector discovery counts, CGO-disabled supported-target builds, secret scan,
-SBOM/checksums, and provenance evidence. Report each gate as PASS, FAIL, or NOT RUN.
+Also require process-seam and runtime-download guards, real-artifact exact-byte round trips, official
+core extraction, pinned-vector discovery counts, CGO-disabled supported-target coordinator builds,
+official binary checksum/provenance/license checks, secret scan, SBOM/checksums, and provenance
+evidence. Report each gate as PASS, FAIL, or NOT RUN.
 
 ## Working process
 
@@ -150,8 +158,8 @@ SBOM/checksums, and provenance evidence. Report each gate as PASS, FAIL, or NOT 
    exact upstream pins, and accepted issue.
 3. Any non-surgical change requires an ADR with a scored options table, steelman and kill shot for
    each serious alternative, pressure evidence, and explicit consequences before code.
-4. Keep the official `epack-core` binary as an independent acceptance oracle, not a product runtime
-   dependency.
+4. Keep the official `epack-core` binary as the sole M0 pack runtime and interoperability verifier.
+   A second pack implementation requires the ADR 0002 flip condition and a new accepted decision.
 5. PDF-library acceptance requires real report fixtures, extracted-text checks, rendered-page image
    inspection, long-table pagination, Unicode/font coverage, metadata checks, and explicit
    accessibility/PDF-A limits.

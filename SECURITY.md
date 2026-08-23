@@ -34,17 +34,20 @@ main risks are resource exhaustion; traversal or overwrite; source mutation; mal
 renderer input; evidence loss or false favorable state; unsafe temporary output; dependency
 substitution; and overclaiming integrity, authenticity, meaning, or compliance.
 
-The product delegates pack-format and archive mechanics to pinned public epack APIs, but tests their
-actual behavior independently. It owns strict request decoding, explicit linkage, bounds,
-cancellation, cleanup, atomic no-clobber publication, redaction, stable errors, and honest report
-semantics.
+The product delegates pack-format and archive mechanics to a pinned official, components-disabled
+`epack-core` executable and tests its actual behavior independently. It owns strict request decoding,
+expected digest and claim-state checks, bounds, controlled process execution, cancellation, cleanup,
+atomic no-clobber publication, redaction, stable errors, and honest report semantics.
 
 ## Enforced checks
 
 - `go fmt`, `go vet`, selected lint, unit tests, race tests, and focused fuzz targets;
 - `go mod verify`, unexpected replace/workspace/vendor audit, `govulncheck`, and dependency license
   inventory;
-- import guards against epack internals and excluded component/runtime packages;
+- official core platform checksum, version/commit, component-disabled, license, SBOM/provenance, and
+  release-image checks;
+- no-shell process tests for fixed argv, environment, working directory, cancellation, bounded
+  diagnostics, child cleanup, and runtime-download rejection;
 - pinned-vector discovery with pass/fail/skip/non-executing counts;
 - real-artifact byte-for-byte build, verify, extract, and official-core observation;
 - traversal, collisions, reserved paths, links/special entries, limits, mutation, tamper, cleanup,
