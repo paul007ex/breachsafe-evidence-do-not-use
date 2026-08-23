@@ -5,8 +5,10 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"strings"
 	"testing"
 
@@ -23,7 +25,7 @@ func TestExecuteHelp(t *testing.T) {
 
 			var stdout bytes.Buffer
 			var stderr bytes.Buffer
-			if code := Execute(args, &stdout, &stderr); code != exitOK {
+			if code := executeForTest(args, &stdout, &stderr); code != exitOK {
 				t.Fatalf("Execute() exit = %d, want %d", code, exitOK)
 			}
 			if stdout.String() != usage {
@@ -46,7 +48,7 @@ func TestExecuteVersion(t *testing.T) {
 
 			var stdout bytes.Buffer
 			var stderr bytes.Buffer
-			if code := Execute([]string{arg}, &stdout, &stderr); code != exitOK {
+			if code := executeForTest([]string{arg}, &stdout, &stderr); code != exitOK {
 				t.Fatalf("Execute() exit = %d, want %d", code, exitOK)
 			}
 			var got version.Info
@@ -66,14 +68,14 @@ func TestExecuteVersion(t *testing.T) {
 func TestExecuteRejectsUnknownAndExtraArguments(t *testing.T) {
 	t.Parallel()
 
-	for _, args := range [][]string{{"seal"}, {"version", "extra"}, {"--", "version"}} {
+	for _, args := range [][]string{{"unknown"}, {"version", "extra"}, {"--", "version"}} {
 		args := args
 		t.Run(strings.Join(args, "_"), func(t *testing.T) {
 			t.Parallel()
 
 			var stdout bytes.Buffer
 			var stderr bytes.Buffer
-			if code := Execute(args, &stdout, &stderr); code != exitUsage {
+			if code := executeForTest(args, &stdout, &stderr); code != exitUsage {
 				t.Fatalf("Execute() exit = %d, want %d", code, exitUsage)
 			}
 			if stdout.Len() != 0 {
@@ -92,7 +94,7 @@ func TestExecuteBoundsUnknownArgumentDiagnostic(t *testing.T) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
 	arg := strings.Repeat("x", 1<<20)
-	if code := Execute([]string{arg}, &stdout, &stderr); code != exitUsage {
+	if code := executeForTest([]string{arg}, &stdout, &stderr); code != exitUsage {
 		t.Fatalf("Execute() exit = %d, want %d", code, exitUsage)
 	}
 	if stdout.Len() != 0 {
@@ -107,7 +109,7 @@ func TestExecuteClassifiesOutputFailure(t *testing.T) {
 	t.Parallel()
 
 	var stderr bytes.Buffer
-	if code := Execute(nil, failingWriter{}, &stderr); code != exitInternal {
+	if code := executeForTest(nil, failingWriter{}, &stderr); code != exitInternal {
 		t.Fatalf("Execute() exit = %d, want %d", code, exitInternal)
 	}
 	if stderr.String() != writeError {
@@ -119,7 +121,7 @@ func TestExecuteClassifiesVersionOutputFailure(t *testing.T) {
 	t.Parallel()
 
 	var stderr bytes.Buffer
-	if code := Execute([]string{"version"}, failingWriter{}, &stderr); code != exitInternal {
+	if code := executeForTest([]string{"version"}, failingWriter{}, &stderr); code != exitInternal {
 		t.Fatalf("Execute() exit = %d, want %d", code, exitInternal)
 	}
 	if stderr.String() != writeError {
@@ -131,7 +133,7 @@ func TestExecuteClassifiesDiagnosticFailure(t *testing.T) {
 	t.Parallel()
 
 	var stdout bytes.Buffer
-	if code := Execute([]string{"unknown"}, &stdout, failingWriter{}); code != exitInternal {
+	if code := executeForTest([]string{"unknown"}, &stdout, failingWriter{}); code != exitInternal {
 		t.Fatalf("Execute() exit = %d, want %d", code, exitInternal)
 	}
 	if stdout.Len() != 0 {
@@ -140,14 +142,14 @@ func TestExecuteClassifiesDiagnosticFailure(t *testing.T) {
 }
 
 func FuzzExecute(f *testing.F) {
-	for _, seed := range []string{"", "help", "version", "--version", "--", "-x", "\x00"} {
+	for _, seed := range []string{"", "help", "version", "--version", "seal", "--", "-x", "\x00"} {
 		f.Add(seed)
 	}
 
 	f.Fuzz(func(t *testing.T, arg string) {
 		var stdout bytes.Buffer
 		var stderr bytes.Buffer
-		code := Execute([]string{arg}, &stdout, &stderr)
+		code := executeForTest([]string{arg}, &stdout, &stderr)
 		if code != exitOK && code != exitUsage {
 			t.Fatalf("Execute() exit = %d, want %d or %d", code, exitOK, exitUsage)
 		}
@@ -161,4 +163,8 @@ type failingWriter struct{}
 
 func (failingWriter) Write([]byte) (int, error) {
 	return 0, errors.New("test writer failure")
+}
+
+func executeForTest(args []string, stdout, stderr io.Writer) int {
+	return Execute(context.Background(), Config{}, args, strings.NewReader(""), stdout, stderr)
 }

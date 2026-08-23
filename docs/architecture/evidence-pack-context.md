@@ -2,7 +2,7 @@
 # Evidence compiler context and package graph
 
 - **Date:** 2026-08-23
-- **State:** ADR 0002 accepted; internal M0 transaction and transport adapter implemented, no sealer CLI
+- **State:** ADR 0002 accepted; bounded M0 `seal` vertical slice implemented
 - **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Navigation:** [Documentation index](../README.md)
@@ -88,7 +88,7 @@ authorized request, but no TAO object, package, schema, or runtime enters this c
 ## Execution sequence
 
 ```text
-JSON REQUEST
+STDIN JSON REQUEST
    |
    | <= 1 MiB; depth <= 32; reject invalid UTF-8, duplicate/wrong/unknown fields
    v
@@ -114,19 +114,24 @@ VERIFIED
    v
 PUBLISHED
    |
-   | deterministic path-free receipt outside the pack
+   | exact-write deterministic path-free receipt outside the pack
    v
 RECEIPT
 
-any failure -> classify -> remove staging output -> preserve destination -> FAILED
+any pre-publication failure -> classify -> remove staging output -> preserve destination -> FAILED
+post-publication receipt failure -> preserve published pack -> recovery receipt on stderr -> exit 74
 ```
 
-Only `PUBLISHED` is success. Every failure before publication compensates by removing the private
-attempt directory. Publication is the commit point: failure to remove the now-empty directory is a
-success warning, not a retry-shaped error after output is already visible. The coordinator never
-reopens the caller paths after its bounded copy, so a source-path mutation cannot change the bytes
-given to ePack. `epack inspect` and `epack diff` are information operations. Neither is verification.
-The initial product seam needs only version discovery, `build`, and `verify`.
+Only `PUBLISHED` is pack success. Every failure before publication compensates by removing the
+private attempt directory. Publication is the commit point: failure to remove the now-empty
+directory is a success warning, not a retry-shaped error after output is already visible. The
+coordinator never reopens the caller paths after its bounded copy, so a source-path mutation cannot
+change the bytes given to ePack. `epack inspect` and `epack diff` are information operations. Neither
+is verification.
+The initial product seam needs only version discovery, `build`, and `verify`. The command resolves
+the core only as an exact sibling of the real running coordinator executable. The later supported
+bundle or image must make that directory immutable; no request, option, environment value, relative
+path, or `PATH` lookup selects the core.
 
 ## Standalone and Enterprise paths
 
@@ -161,7 +166,7 @@ accepted governed correlation attestation.
 |---|---|---|---|
 | Evidence Pack format | Pinned Evidence Pack Draft and vectors | External | Snapshot and vector ledger |
 | Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
-| Request/receipt transport | `internal/cli` | Implemented internally; no sealer command | Exact-field, duplicate, byte/depth, correlation, golden-output, and fuzz tests |
+| Request/receipt transport | `internal/cli` | Implemented `seal` command | Exact-field, duplicate, byte/depth, correlation, cancellation, stream/exit, golden-output, and fuzz tests |
 | Artifact roles and attempt lifecycle | `internal/compose` | Implemented and internally adapted | Descriptor-swap, stage failure, deadline, output limit, cleanup, and real-core tests |
 | Child-process contract | `internal/epackcli` | Implemented and internally coordinated | Version, argv, env, cancellation, diagnostics, exit tests |
 | Publication | `internal/publish` | Implemented and internally coordinated | Kernel collision, concurrency, cross-device, staging-policy, and hardened-container tests |
@@ -184,6 +189,8 @@ The coordinator owns one release attempt. It does not own a public workspace or 
 JSON -> DECODED -> RECEIVED -> HASHED -> ADMITTED -> SEALED -> VERIFIED -> PUBLISHED -> RECEIPT
           |          |          |          |          |          |
           +----------+----------+----------+----------+----------+--------------------> FAILED
+
+PUBLISHED -> receipt delivery failure -> PUBLISHED + exit 74
 ```
 
 The host may persist its own job state. A receipt reports this attempt and exact digests without
@@ -198,6 +205,7 @@ cmd/breachsafe-evidence/
   main.go
 internal/cli/
   cli.go
+  seal_command.go
   seal_contract.go
 internal/compose/
   errors.go
@@ -230,8 +238,8 @@ go.sum
 
 This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
 help, version, build, tests, or gates. Issues #3 and #8 own the strict transport adapter, coordinated
-admission/build/verify/publication transaction, later CLI wiring, and remaining hardening needed
-before a user sealer can be claimed. `internal/report` and `internal/pdf` arrive only with M1
+admission/build/verify/publication transaction, command wiring, and remaining immutable-image and
+compatibility hardening. `internal/report` and `internal/pdf` arrive only with M1
 behavior. Do not create empty packages, generic service/repository/controller layers, a workspace
 abstraction, or speculative interfaces.
 

@@ -78,10 +78,13 @@ jobs:
         run: |
           discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./... | \
             grep -Ec '^(Test|Fuzz)')"
-          test "$discovered" -ge 85
+          test "$discovered" -ge 99
+          main_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./cmd/breachsafe-evidence | \
+            grep -Ec '^(Test|Fuzz)')"
+          test "$main_discovered" -ge 4
           cli_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./internal/cli | \
             grep -Ec '^(Test|Fuzz)')"
-          test "$cli_discovered" -ge 19
+          test "$cli_discovered" -ge 31
           epack_discovered="$(go test -mod=readonly -list '^(Test|Fuzz)' ./internal/epackcli | \
             grep -Ec '^(Test|Fuzz)')"
           test "$epack_discovered" -ge 18
