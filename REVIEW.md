@@ -20,10 +20,11 @@ CI gates.
    outcome, and every non-surgical change has a scored ADR and pressure evidence.
 2. **No retired path.** Nothing under `archive/legacy-cli-scaffold/` is imported, executed,
    packaged, tested, released, or used to justify a green check.
-3. **epack ownership.** Reject imports of epack internals, copied pack code, custom manifest/path/
-   ZIP/hash/verify/extract/merge/sign behavior, and full component/runtime dependencies.
-4. **Boundary correctness.** Strictly bound request bytes, counts, sizes, nesting, destinations,
-   output, diagnostics, cancellation, temporary files, and atomic publication.
+3. **ePack ownership.** Reject ePack Go imports in M0, copied pack code, custom manifest/path/ZIP/
+   hash/verify/extract/merge/sign behavior, and full component/runtime dependencies.
+4. **Boundary correctness.** Require an absolute pinned executable, no shell, controlled argv,
+   environment and working directory, bounded request/input/output/diagnostics, cancellation and
+   child cleanup, verify-before-publish, temporary-file cleanup, and atomic no-clobber publication.
 5. **Evidence truth.** Missing, failed, partial, unavailable, conflicting, and `UNKNOWN` remain
    distinct. Integrity, authenticity, authorization, meaning, completeness, and compliance are not
    conflated.
@@ -31,8 +32,9 @@ CI gates.
    safety, and deterministic output are visible and tested.
 7. **Test quality.** A test must execute the behavior it claims. Missing vectors, skips, empty
    corpora, log-only cases, and unasserted golden output do not count as passes.
-8. **Dependency and release integrity.** Verify pins, sums, module graph, licenses, vulnerabilities,
-   CGO claims, supported targets, SBOM/checksum/provenance evidence, and upstream notices.
+8. **Dependency and release integrity.** Verify Go and official binary pins, release checksums,
+   licenses, vulnerabilities, CGO claims, supported targets, SBOM/provenance evidence, and upstream
+   notices.
 9. **PDF proof.** Review extracted text and rendered page images, not syntax alone. Check long tables,
    Unicode/fonts, links/metadata, empty and adversarial data, pagination, and stated accessibility or
    archival limits.

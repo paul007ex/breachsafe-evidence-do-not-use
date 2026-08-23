@@ -2,7 +2,8 @@
 # Contributing to BreachSAFE Evidence
 
 Read [README.md](README.md), [CLAUDE.md](CLAUDE.md), and
-[ADR 0001](docs/decisions/0001-portable-evidence-pack-envelope.md) before changing the repository.
+[ADR 0002](docs/decisions/0002-use-pinned-epack-core-process-boundary.md) before changing the
+repository. ADR 0001 is retained as superseded history.
 
 ## Contents
 
@@ -41,13 +42,13 @@ pressure-test evidence, consequences, and falsifiable acceptance gates.
 
 ## Go baseline and style
 
-- Go `1.26.0`, matching the pinned epack module baseline.
+- Go `1.26.0`, matching the pinned ePack implementation baseline.
 - Apply `breachsafe-go-engineering` and `breachsafe-epack-go` from `breachsafe-common`.
 - Keep `main.go` tiny and package by capability.
 - Pass `context.Context` through blocking operations; preserve error identity with `%w`.
 - Bound all untrusted inputs and outputs; keep diagnostics structured and redacted.
 - Document exported symbols; avoid global mutable state, speculative interfaces, framework layers,
-  and imports of epack internals.
+  and caller-controlled subprocess state.
 - Every first-party file carries `SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`.
 
 ## Required gates
@@ -65,17 +66,19 @@ reuse lint
 git diff --check
 ```
 
-Untrusted parsers require focused fuzz targets. epack integration requires an import guard, real
-artifact exact-byte round trips, asserted vector discovery, and independent verification with the
+Untrusted parsers require focused fuzz targets. ePack integration requires process-boundary tests,
+real-artifact exact-byte round trips, asserted vector discovery, and independent extraction with the
 pinned official core binary. PDF work also requires extracted-text and rendered-page image
 inspection.
 
 ## Dependencies
 
-Every runtime dependency needs an issue-backed justification, exact version and source pin,
-maintainer/activity review, redistribution-compatible license, vulnerability and transitive-graph
-review, supported Go/toolchain proof, and evidence that it replaces meaningful local code. A PDF
-library must pass issue #5; appearing in a spike does not admit it.
+Every runtime dependency or executable needs an issue-backed justification, exact version and source
+pin, maintainer/activity review, redistribution-compatible license, vulnerability and transitive
+graph review, supported platform/toolchain proof, and evidence that it replaces meaningful local
+code. Official ePack binaries also require platform SHA-256, release provenance, version/capability
+checks, and Apache license/notice material. A PDF library must pass issue #5; appearing in a spike
+does not admit it.
 
 ## Security and license
 

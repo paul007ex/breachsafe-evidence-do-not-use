@@ -2,259 +2,265 @@
 # Evidence compiler context and package graph
 
 - **Date:** 2026-08-22
-- **State:** Go strategy accepted; foundation and renderer implementation pending
-- **Decision authority:** [ADR 0001](../decisions/0001-portable-evidence-pack-envelope.md)
+- **State:** ADR 0002 accepted; M0 implementation pending
+- **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
-- **Foundation migration:** [GitHub issue #18](https://github.com/paul007ex/breachsafe-evidence/issues/18)
 - **Navigation:** [Documentation index](../README.md)
 
 ## Contents
 
-- [One-sentence boundary](#one-sentence-boundary)
-- [System context](#system-context)
-- [Product workflow and compiler boundary](#product-workflow-and-compiler-boundary)
-- [Two product paths, one implementation](#two-product-paths-one-implementation)
-- [Ownership and dependency direction](#ownership-and-dependency-direction)
-- [Proposed source tree](#proposed-source-tree)
-- [Standard output shape](#standard-output-shape)
-- [Capability map](#capability-map)
-- [Milestone graph](#milestone-graph)
+- [Boundary](#boundary)
+- [Context and trust boundaries](#context-and-trust-boundaries)
+- [Execution sequence](#execution-sequence)
+- [Standalone and Enterprise paths](#standalone-and-enterprise-paths)
+- [Ownership](#ownership)
+- [State machine](#state-machine)
+- [Minimal source tree](#minimal-source-tree)
+- [Standard pack tree](#standard-pack-tree)
+- [Milestones](#milestones)
 - [Claims and stop rules](#claims-and-stop-rules)
 
-## One-sentence boundary
+## Boundary
 
-`breachsafe-evidence` is a Go artifact compiler: it projects observed report facts from an exact
-CycloneDX CBOM, optionally admits digest-linked governed facts, renders a PDF when requested, and
-uses pinned public epack APIs to produce a verified standard pack; it does not collect, orchestrate,
-authorize, assess, or mint OSCAL.
+`breachsafe-evidence` is a Go artifact coordinator. M0 admits exact caller-supplied files, invokes a
+pinned official `epack-core` executable to build and verify a standard pack, and atomically publishes
+the result. M1 adds a Go human-report projection. This repository does not collect evidence, invoke
+QuReddy or Mint, authorize users, operate tenants or jobs, store evidence, or define signing trust.
 
-## System context
-
-```mermaid
-flowchart LR
-    spec["Evidence Pack Draft<br/>specification + vectors"]
-    epack["locktivity/epack Go module<br/>public pack APIs"]
-    oracle["official epack-core<br/>independent test oracle"]
-    producers["external producers<br/>QuReddy / other CBOM producers"]
-    mint["Mint-OSCAL<br/>CBOM -> OSCAL POA&M"]
-    validator["admitted OSCAL validator<br/>digest-bound result"]
-    future["optional future enrichment<br/>Qurum/ETC under a separate contract"]
-    compiler["breachsafe-evidence<br/>Go artifact compiler"]
-    ux["authorized BreachSAFE host<br/>CBOM / JSON / PDF"]
-    enterprise["BreachSAFE Enterprise<br/>entitlement / jobs / storage / trust"]
-    tao["TAO<br/>independent orchestration"]
-
-    spec -->|"normative authority"| epack
-    epack -->|"pinned public API"| compiler
-    producers -->|"exact CycloneDX CBOM"| compiler
-    producers -->|"same exact CBOM"| mint
-    mint -->|"exact OSCAL POA&M"| compiler
-    validator -.->|"validation result tied to OSCAL digest"| compiler
-    future -.->|"future governed facts only"| compiler
-    compiler -->|"exact PDF"| ux
-    compiler -->|"verified standard .epack"| enterprise
-    oracle -.->|"verify/extract in tests"| compiler
-    tao -.->|"ordinary files at most"| producers
-```
-
-The dotted edges are test or external producer relationships, not runtime imports. TAO can be
-removed or replaced without changing this module or the `.epack` contract. Full epack component
-collection is likewise outside; the Go dependency must not import its internal runtime packages.
-
-## Product workflow and compiler boundary
+## Context and trust boundaries
 
 ```text
-authorized product workflow
-  1. call QuReddy or another producer -> exact CycloneDX CBOM
-  2. fan out the same CBOM bytes
-       |-> Mint-OSCAL --from cbom      -> exact OSCAL POA&M
-       `-> breachsafe-evidence report  -> exact PDF
-  3. call breachsafe-evidence pack with exact CBOM + OSCAL + PDF
-       `-> public epack APIs           -> verified standard .epack
+EXTERNAL PRODUCERS                    AUTHORIZED HOST
+
+QuReddy -> exact CBOM -----------+
+                                  |
+Mint -> exact OSCAL --------------+--> auth | tenant | job | policy
+                                  |              |
+Go report -> exact PDF -----------+              | authorized request
+                                                 v
+                     . . . privilege boundary . . . . . . . . . . .
+                                                 |
+                                  +--------------v---------------+
+                                  | BREACHSAFE-EVIDENCE          |
+                                  |                              |
+                                  | admit roles, bounds, hashes  |
+                                  | record correlation claim     |
+                                  +--------------+---------------+
+                                                 |
+                     . . organizational/process boundary . . . . .
+                                                 |
+                                  +--------------v---------------+
+                                  | OFFICIAL EPACK CORE          |
+                                  | pinned, components disabled  |
+                                  | build -> verify              |
+                                  +--------------+---------------+
+                                                 |
+                     . . . publication boundary . . . . . . . . .
+                                                 |
+                                  +--------------v---------------+
+                                  | atomic no-clobber publish    |
+                                  | .epack + machine receipt     |
+                                  +--------------+---------------+
+                                                 |
+                                                 v
+                                     Enterprise evidence store
+
+same exact PDF bytes --------------------------------> authorized PDF download
 ```
 
-The observed Mint contract is:
+Data flows crossing the first boundary are untrusted until admitted. The core executable is
+third-party code with a separate license and release provenance. The publication boundary moves
+verified staging output into host-owned persistence. The host must not provide a Docker socket or
+unbounded network/filesystem privileges to the coordinator.
+
+The coordinator enforces input/output bytes, counts, diagnostic capture, deadlines, cleanup, and
+publication semantics. The supported container or host launcher enforces CPU, memory, PID,
+filesystem, capability, and network limits. A release claim must name the enforcing layer.
+
+TAO is outside every boundary shown above. An independently selected workflow may use TAO before the
+authorized request, but no TAO object, package, schema, or runtime enters this component or pack.
+
+## Execution sequence
 
 ```text
-mint-oscal poam generate --from cbom scan.cdx.json --extension breachsafe --validate
+RECEIVED
+   |
+   | reject missing/duplicate roles, excessive bytes, unsafe names
+   v
+HASHED
+   |
+   | copy once into private staging while hashing; compare expected SHA-256
+   v
+ADMITTED
+   |
+   | ePack reads private copies through fixed argv + controlled env + deadline
+   v
+SEALED
+   |
+   | epack verify --integrity-only
+   v
+VERIFIED
+   |
+   | same-filesystem atomic no-clobber publication
+   v
+PUBLISHED
+
+any failure -> classify -> remove staging output -> preserve destination -> FAILED
 ```
 
-That command's `--validate` performs Mint's in-process semantic checks; authoritative NIST schema
-validation remains a separate product-workflow gate. The `breachsafe-evidence` process does not
-discover, install, import, or spawn QuReddy, Mint-OSCAL, Qurum, TAO, or another producer. It accepts
-their already-produced exact files and any digest-linked governed facts. The enclosing product
-workflow sequences these capabilities. This keeps the compiler one Go runtime, allows another
-CycloneDX producer to replace QuReddy, and avoids porting or duplicating Mint's policy engine.
+Only `PUBLISHED` is success. The coordinator never reopens the caller paths after its bounded copy,
+so a source-path mutation cannot change the bytes given to ePack. `epack inspect` and `epack diff`
+are information operations. Neither is verification. The initial product seam needs only version
+discovery, `build`, and `verify`.
 
-## Two product paths, one implementation
+## Standalone and Enterprise paths
 
 ```text
-STANDALONE REPORT PATH
+M1 STANDALONE REPORT
 
-exact CycloneDX CBOM + optional digest-linked Mint POA&M
-        -> validate the admitted CBOM shape and linkage
-        -> project source-declared observations and producer assertions
-        -> admit Mint-derived risk/control mapping only from the linked POA&M
-        -> ReportModel
-        -> Go PDF renderer
-        -> exact PDF bytes + digest
-        -> authorized BreachSAFE product download
+exact CycloneDX CBOM + optional governed Mint facts
+  -> bounded report projection
+  -> renderer-neutral ReportModel
+  -> selected Go PDF renderer
+  -> exact PDF bytes + SHA-256
+  -> authorized product download
 
-ENTERPRISE PACK PATH
+M2 ENTERPRISE PACK
 
-exact CBOM + Mint POA&M + independent validation result + same exact PDF
-        -> explicit role/run/subject/source-digest linkage
-        -> public epack builder
-        -> reopen + verify
-        -> atomic standard .epack
-        -> tenant-scoped Enterprise preservation/download
+exact CBOM + source-linked Mint POA&M + same exact PDF
+  -> authorized host correlation/provenance
+  -> M0 composition gate
+  -> pinned epack-core build + verify
+  -> atomic .epack + receipt
+  -> Enterprise store, retrieve, verify, and re-hash
 ```
 
-The Enterprise host owns entitlement. The common compiler contains no edition check, tenant model,
-job state, storage policy, retention policy, or signing trust decision. This repository is
-PolyForm-licensed; a separately licensed host must comply with those terms or use a separately
-reviewed integration boundary. No open-source distribution right is implied by the API boundary.
+The same PDF byte sequence serves both paths. The current Mint POA&M does not identify its source
+CBOM SHA-256. M2 remains blocked by
+[mint-oscal #126](https://github.com/paul007ex/breachsafe-mint-oscal/issues/126) or a separately
+accepted governed correlation attestation.
 
-## Ownership and dependency direction
+## Ownership
+
+| Capability | Owner | State | Proof |
+|---|---|---|---|
+| Evidence Pack format | Pinned Evidence Pack Draft and vectors | External | Snapshot and vector ledger |
+| Pack lifecycle mechanics | Official pinned ePack core | Selected | Real artifacts, official verify/extract, adversarial cases |
+| Artifact roles and limits | `internal/compose` | Planned M0 | Boundary and one-unit-over tests |
+| Child-process contract | `internal/epackcli` | Planned M0 | Version, argv, env, cancellation, diagnostics, exit tests |
+| Publication | `internal/publish` | Planned M0 | Failure cleanup and no-clobber tests |
+| Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
+| PDF bytes | selected Go renderer | Candidate not accepted | Rendered images, text, metadata, Unicode, pagination |
+| CBOM and producer JSON | QuReddy or another producer | Outside | Exact digest and producer provenance |
+| OSCAL POA&M | Mint-OSCAL | Outside | Exact command, digest, semantic and independent validation |
+| Authorization and storage | Authorized host | Outside | Product integration proof |
+| Signing and trust | Enterprise policy plus official ePack | Planned M3 | Identity and negative trust matrix |
+| TAO orchestration | TAO | Independent | No dependency or milestone edge |
+
+ePack owns its manifest, archive, paths, digests, verification, extraction, merge, and signature
+mechanics. BreachSAFE does not wrap those operations with a parallel domain model.
+
+## State machine
+
+The coordinator owns one release attempt. It does not own a public workspace or durable job.
 
 ```text
-cmd/breachsafe-evidence/main.go
-              |
-              v
-       internal/cli
-              |
-          |       |
-          v       v
- internal/report  internal/build -> internal/epackapi -> public epack packages
-          |             ^
-          v             |
-   internal/pdf -> exact PDF bytes
+RECEIVED -> HASHED -> ADMITTED -> SEALED -> VERIFIED -> PUBLISHED
+    |          |          |          |          |
+    +----------+----------+----------+----------+----> FAILED
 ```
 
-Rules:
+The host may persist its own job state. A receipt reports this attempt and exact digests. It is not a
+second pack manifest and is not embedded in the pack in M0.
 
-- All BreachSAFE packages remain internal until a named external Go caller justifies a reviewed
-  public contract.
-- `internal/report` has no epack dependency. It projects supported source-declared CBOM observations
-  and producer assertions without upgrading their authority. It does not implement Mint's readiness
-  registry, readiness rules, risk statements, or control map.
-- CBOM wire decoding and schema handling use an admitted maintained Go library; do not create a
-  BreachSAFE CycloneDX schema or general parser. The official CycloneDX Go module is the current
-  candidate and remains gated by issue #4.
-- `internal/build` owns artifact roles, explicit linkage, admitted limits, and composition. It may
-  consume exact rendered bytes but does not draw or interpret report content.
-- `internal/pdf` depends on `internal/report`, never the reverse.
-- `internal/epackapi` is the only package that imports epack and may not import
-  `github.com/locktivity/epack/internal/...`.
-- `internal/cli` owns the versioned JSON-and-files machine contract and maps it to deterministic
-  stdout, stderr, and exit behavior. It does not mirror the epack manifest.
-- `main.go` renders one error and exits; it contains no domain behavior.
+## Minimal source tree
 
-## Proposed source tree
+M0 starts as one vertical slice:
 
 ```text
-breachsafe-evidence/
-├── cmd/
-│   └── breachsafe-evidence/
-│       └── main.go
-├── internal/
-│   ├── build/
-│   ├── epackapi/
-│   │   └── import_guard_test.go
-│   ├── pdf/
-│   │   └── <selected-renderer>.go
-│   ├── report/
-│   ├── version/
-│   └── cli/
-├── testdata/
-│   ├── artifacts/
-│   ├── reports/
-│   └── evidence-pack-vectors/
-├── archive/
-│   └── legacy-cli-scaffold/       non-runtime reference snapshot
-├── go.mod
-└── go.sum
+cmd/breachsafe-evidence/
+  main.go
+internal/compose/
+  model.go
+  service.go
+internal/epackcli/
+  client.go
+internal/publish/
+  noreplace.go
+internal/version/
+  version.go
+build/
+  epack-core.lock.json
+testdata/evidence/
+tests/
+go.mod
+go.sum
 ```
 
-This tree shows package ownership, not an instruction to create empty abstractions. Issue #18 seeds
-only the module, tiny command, version/help behavior, and gates. Later issues add an internal package
-only when a caller and invariant exist. A public package requires a named external Go caller and a
-separate contract review.
+This is a dependency map, not a file quota. Issue #18 creates only the foundation files exercised by
+help, version, build, tests, or gates. Issue #8 adds the first sealer vertical slice. `internal/report`
+and `internal/pdf` arrive only with M1 behavior. Do not create empty packages, generic service/
+repository/controller layers, a workspace abstraction, or speculative interfaces.
 
-## Standard output shape
+Dependency direction:
 
-The pack tree is controlled by the pinned specification and epack implementation:
+```text
+main -> compose -> epackcli
+          |
+          `------> publish
+
+M1 only: main -> report -> pdf -> exact PDF -> compose
+```
+
+## Standard pack tree
+
+The observed v0.3.0 output needs no BreachSAFE extension:
 
 ```text
 manifest.json
 artifacts/
-  breachsafe/acquisition/
-    <run-id>/qureddy-cbom.cdx.json
-  breachsafe/assessment/
-    <run-id>/qureddy-poam.oscal.json
-    <run-id>/quantum-readiness.pdf
-attestations/                         optional standard structure
-  <identity-hash>.sigstore.json
+  breachsafe/
+    acquisition/
+      qureddy-cbom.cdx.json
+    assessment/
+      qureddy-poam.oscal.json
+      quantum-readiness.pdf
+attestations/                         optional; deferred beyond M0
 ```
 
-No custom top-level directory, semantic index, assessment record, validation receipt, workspace,
-profile, overlay, TAO object, or BreachSAFE manifest field is admitted. If standard epack metadata
-cannot express an accepted requirement, raise it upstream and block the capability pending a new
-ADR; do not create a local dialect.
+No custom top-level directory, semantic index, workspace, profile, overlay, TAO object, tenant state,
+or BreachSAFE manifest field is admitted. A machine receipt remains outside the standard pack. If a
+required capability cannot be expressed through the official core, raise it upstream and apply ADR
+0002's revisit rule.
 
-## Capability map
-
-| Capability | Owner | Runtime state | Proof required |
-|---|---|---|---|
-| Format and normative rules | Pinned Evidence Pack Draft | External | Complete pinned snapshot and vector ledger |
-| Pack lifecycle mechanics | Public epack Go packages | Selected | API contract tests plus independent core verification |
-| Input bounds and explicit linkage | `internal/build` | Planned M0 | Mismatch, duplicate, malformed, limit, and cancellation tests |
-| Human report semantics | `internal/report` | Planned M1 | Versioned model and state-semantic fixtures |
-| PDF bytes | selected Go renderer adapter | Candidate not accepted | Text, image, Unicode, table, metadata, and limits matrix |
-| CBOM/JSON | QuReddy or another producer | Outside | Exact input digest, CycloneDX version, and producer provenance |
-| CBOM wire decoding | official CycloneDX Go module candidate | Candidate not accepted | Real 1.7 CBOM parse/schema/unknown-field/limit matrix under #4 |
-| Readiness and control mapping | Mint-OSCAL | Outside | Exact Mint version and CBOM-to-POA&M replay |
-| OSCAL validation | Mint semantic checks plus admitted NIST validator | Outside | Results tied to the exact OSCAL digest; scope stated honestly |
-| Optional governed enrichment | Qurum/ETC or another interpreter | Future/outside | Separate accepted contract; no M0-M2 dependency |
-| Authorized PDF download | BreachSAFE product host | Planned M1 | #19 exact-byte download and license-boundary review |
-| Enterprise handoff | Enterprise host | Planned M2 | Tenant-scoped exact-byte preservation and verification |
-| TAO orchestration | TAO | Independent | No import/runtime/milestone edge |
-
-## Milestone graph
+## Milestones
 
 ```text
-M0: Go foundation + public epack API proof
+M0: seal exact existing artifacts
+  #7 docs -> #18 Go foundation -> #6 pins -> #8 seam -> #3 hardening -> #10 proof
 
-#17 accepted architecture
-        |
-        v
-#18 active Go scaffold
-        |
-        |-> #6 pin spec, vectors, module and sums
-        |-> #8 minimal direct public-API seam
-        |-> #3 untrusted input/output and archive-security probes
-        `-> #10 exact-byte + vector + official-oracle compatibility
-        |
-        v
-M0 exit
+M1: one honest standalone PDF
+  #4 CBOM/report contract -> #5 renderer -> #19 authorized host handoff
 
-M1: single-scan PDF
+M2: authorized Enterprise Evidence Pack
+  M0 + M1 + Mint source-digest proof -> #16 store/retrieve/verify proof
 
-#4 CBOM/report contract -> #5 Go renderer acceptance -> #19 exact standalone PDF
-
-M2: composed handoff
-
-same CBOM -> Mint POA&M + M1 PDF -> #16 standard pack -> Enterprise consumer proof
+M3: signing and trust
+  #20 identity + custody + transparency/offline + negative trust proof
 ```
+
+Milestone descriptions and exit evidence are maintained on GitHub. TAO is not an exit criterion.
 
 ## Claims and stop rules
 
 - A verified unsigned pack demonstrates structural integrity, not authenticity.
-- A signed pack demonstrates only the attestation policy the consumer actually verified.
+- A signature demonstrates only the verification policy that actually passed.
 - Pack integrity cannot establish collection authorization, completeness, semantic correctness,
-  same-run correlation, control satisfaction, or compliance.
-- Report facts remain observed, governed, or unknown; presentation never upgrades their authority.
+  source derivation, control satisfaction, or compliance.
+- Report facts remain observed, producer-asserted, governed, conflicting, or unknown. Presentation
+  never upgrades their authority.
 - Missing, failed, partial, unavailable, conflicting, and `UNKNOWN` states remain distinct.
-- A failed upstream requirement blocks the feature or claim. It never triggers a local pack path.
-- A PDF renderer that clips, omits, reshapes unsupported text, or cannot meet an accepted archival or
-  accessibility requirement is rejected, even if it produces a syntactically valid PDF.
+- An upstream failure blocks the capability or claim. It never triggers a local pack implementation.
+- A child-process failure, cancellation, verification failure, or output collision cannot publish.
+- A PDF renderer that clips, omits, corrupts, or cannot meet an accepted archival/accessibility
+  requirement is rejected even if it emits syntactically valid PDF bytes.

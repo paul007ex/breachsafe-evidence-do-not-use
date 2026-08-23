@@ -20,8 +20,10 @@ Go foundation and public contract have not shipped.
 
 ## Architecture and decisions
 
-- [ADR 0001](decisions/0001-portable-evidence-pack-envelope.md): accepted Go-native compiler
-  decision, scored alternatives, pressure evidence, and consequences.
+- [ADR 0002](decisions/0002-use-pinned-epack-core-process-boundary.md): current pinned-core
+  process decision, scored alternatives, pressure evidence, and consequences.
+- [ADR 0001](decisions/0001-portable-evidence-pack-envelope.md): superseded direct public Go API
+  decision retained for history.
 - [System and package context](architecture/evidence-pack-context.md): ownership, dependency
   direction, consumer paths, proposed tree, and milestones.
 - [ADR template](decisions/TEMPLATE.md): required structure for later non-surgical decisions.
@@ -30,7 +32,7 @@ Go foundation and public contract have not shipped.
 
 - [Evidence Pack compatibility record](compatibility/evidence-pack-v1.md): pinned authorities,
   executable observations, conflicts, and claim limits.
-- [Delivery requirements](requirements/evidence-pack-plan.md): traceable M0, M1, and M2 requirements
+- [Delivery requirements](requirements/evidence-pack-plan.md): traceable M0 through M3 requirements
   with issue ownership and acceptance evidence.
 
 ## Contributor policy
@@ -43,12 +45,14 @@ Go foundation and public contract have not shipped.
 
 | Surface | Claim class | Evidence |
 |---|---|---|
-| Go architecture | Accepted design | ADR 0001 and issue #17 |
-| Public ePack API interoperability | Verified in isolated probe | Compatibility record |
+| Go architecture | Accepted design | ADR 0002 and issue #17 |
+| Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
+| Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
 | Go repository foundation | Planned and blocking | Issue #18 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |
 | Enterprise composed pack | Planned | Issue #16 and EnXemble #274 |
+| Signing and trust policy | Planned after M2 | Issue #20 |
 | General Evidence Pack conformance | Blocked | Compatibility record conflicts and executable gaps |
