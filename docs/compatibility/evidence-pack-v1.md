@@ -31,6 +31,10 @@ commit are normative. Its governance document makes implementations and tooling 
 inspection time the repository had no release tag; the manifest schema called itself Version 1.0
 and the project called the specification Draft.
 
+The lock admits exactly 77 attributed files: `LICENSE`, `NOTICE`, eight normative `spec/v1/` files,
+and all 67 files under `test-vectors/`, each by SHA-256. No specification prose, vector bytes, or
+ePack implementation source is copied into this repository.
+
 ePack is the selected implementation. A successful build or verify is interoperability evidence,
 not proof that every pinned normative rule is satisfied.
 
@@ -45,17 +49,32 @@ license              Apache-2.0
 components           disabled in epack-core
 ```
 
-Official release binary observations:
+Official release core pins:
 
-| Platform | SHA-256 |
-|---|---|
-| Darwin arm64 core | `6d3456d0052cd944a40a47dc2d400ba720bdd4b7c15ebb97c9d55b46ad5c3903` |
-| Linux arm64 core | `d8c3d1b0083c658b912bd4bcd8a57f08393ede2d01db424e753fac049a5a37c5` |
-| Darwin arm64 full | `268e808dbe03eb56110e441bde28d3fe5dfd62a36ab3f8b2ee12895532433909` |
+| Platform | Executable SHA-256 | SLSA bundle SHA-256 |
+| --- | --- | --- |
+| Darwin amd64 | `92f055bcdae446e01f383a2eaabc4e691997804573de27508fb3097bea560adf` | `07ebd88cfeba88aac1a274ff09c872bfc4035e0ad3f28c734926a0f9ef103ee1` |
+| Darwin arm64 | `6d3456d0052cd944a40a47dc2d400ba720bdd4b7c15ebb97c9d55b46ad5c3903` | `0195aa099f1ad56089ce2561ff2ddc5cf163cb7abf1d5255cb9f4442773805f1` |
+| Linux amd64 | `3fb1170974e730234d2b58fc5ad9041aca0afd2289ab8a5bb1cdae55bca8cfd1` | `9e5b52d407787000694473c9ad4b83205aae07fec1cf0dec4dd4284b058c7ef3` |
+| Linux arm64 | `d8c3d1b0083c658b912bd4bcd8a57f08393ede2d01db424e753fac049a5a37c5` | `f9f3949b1bb22e0f38ac966a9c5b327dae758368964fea3ab2ef8175ee486e67` |
 
-Issue #6 must recheck release URLs, checksums, version output, component state, license/notice, SBOM,
-and available SLSA/Sigstore evidence before distribution. Supported code cannot fetch a moving or
-unverified binary at runtime.
+The official `checksums.txt` is 1,496 bytes with SHA-256
+`6b8f321f3f3065b4b0302d23fd06628cc5f40d8245fae175f61f523fb248cf86`. GitHub reports the
+release as not immutable, so its tag and URLs are locators rather than trust roots. Pinned
+`slsa-verifier` v2.7.1 verified all four Sigstore bundles against source tag `v0.3.0`, commit
+`878ccdf734dcd16fb51467eb2a4c2e5ce0fd54e8`, and the SLSA Go builder v2.1.0. Native version JSON
+was exercised for Darwin arm64 and both Linux architectures; Darwin amd64 remains a native-runner
+case for issue #10. Every exercised core reported Go 1.26.0, the expected source commit, and
+`components_enabled: false`.
+
+The upstream release publishes no SBOM asset. The downstream release/container SBOM must therefore
+identify the admitted core executable and its Apache attribution explicitly; it must not imply that
+the upstream binary's full module inventory was independently supplied by Locktivity.
+
+[`build/epack-core.lock.json`](../../build/epack-core.lock.json) and the
+[Draft/vector lock](../../build/evidence-pack-spec.lock.json) are authoritative for supported build
+inputs. Release assembly must verify their digests, provenance, native identity, and exact upstream
+license/notice bytes before placement. Supported code cannot fetch an unverified binary at runtime.
 
 ## Selected command boundary
 

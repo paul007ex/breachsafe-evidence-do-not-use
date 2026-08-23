@@ -19,3 +19,14 @@ license change does not revoke historical grants.
 
 Third-party dependencies and incorporated materials retain their original
 licenses, copyright, and notices.
+
+Supported distributions may include the unmodified epack-core executable:
+
+  epack
+  Copyright 2025 Locktivity Inc.
+  Licensed under the Apache License, Version 2.0.
+
+Build assembly verifies and includes the exact upstream epack LICENSE and
+NOTICE files. Machine-readable pin metadata also references the Evidence Pack
+Specification, Copyright 2026 Locktivity Inc., licensed under Apache-2.0. No
+upstream implementation or specification content is relicensed as PolyForm.

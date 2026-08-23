@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/locktivity/evidence-pack",
+  "commit": "9b44a84b5fbf23103e0240e148f5678667aa2613",
+  "repository_tree_sha1": "ad129ff115be4dc0955b8fb9fd6180aa3f1f6d9b",
+  "status": "draft-candidate",
+  "manifest_spec_version": "1.0",
+  "license": "Apache-2.0",
+  "specification": {
+    "tree_sha1": "67f979ad8e2bea441d04f12ea34ba8a7ba0138a8",
+    "file_count": 8
+  },
+  "vectors": {
+    "version": "1.0",
+    "tree_sha1": "6e750b3f4203aabba1c5f09858e52797d096df0e",
+    "file_count": 67,
+    "allowlist": "build/evidence-pack-spec-files.sha256",
+    "allowlist_file_count": 77,
+    "allowlist_sha256": "ce25521aa8499cdc060e989e811017ab134b425959883119da829ef993f03660",
+    "recorded_results": {
+      "passed": 353,
+      "skipped": 4,
+      "failed": 3,
+      "total": 360,
+      "ordinary_run_skipped_top_level": 41
+    }
+  },
+  "qualifications": [
+    "The normative texts conflict on hardlinks, one attestation domain, and a path segment limit.",
+    "Some visible vectors lack input or do not execute the verifier.",
+    "The recorded result is measured interoperability, not Level 1, Level 2, or general conformance."
+  ]
+}

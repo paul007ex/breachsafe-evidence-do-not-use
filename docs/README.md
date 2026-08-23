@@ -2,9 +2,8 @@
 # BreachSAFE Evidence documentation
 
 This index separates accepted architecture, verified compatibility observations, delivery
-requirements, and contributor policy. No end-user tutorial or command reference exists because the
-The help/version-only Go foundation is tracked by issue #18. Pack and report contracts have not
-shipped.
+requirements, and contributor policy. No end-user tutorial or product command reference exists
+because the help/version-only Go foundation does not yet seal packs or render reports.
 
 ## Contents
 
@@ -33,6 +32,8 @@ shipped.
 
 - [Evidence Pack compatibility record](compatibility/evidence-pack-v1.md): pinned authorities,
   executable observations, conflicts, and claim limits.
+- [Machine-readable upstream pins](../build/README.md): build-time assets, verification order, and
+  the no-runtime-download boundary.
 - [Delivery requirements](requirements/evidence-pack-plan.md): traceable M0 through M3 requirements
   with issue ownership and acceptance evidence.
 
@@ -50,7 +51,7 @@ shipped.
 | Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
 | Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
-| Go repository foundation | Implemented by issue #18; no product behavior | Issue #18 |
+| Go repository foundation and upstream pins | Implemented; no pack behavior | Issues #18 and #6 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |

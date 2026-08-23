@@ -6,10 +6,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default: check
 
 fmt:
-    gofmt -w cmd internal
+    gofmt -w cmd internal build/*.go
 
 check-fmt:
-    files="$(gofmt -l cmd internal)"; test -z "$files" || { echo "$files"; exit 1; }
+    files="$(gofmt -l cmd internal build/*.go)"; test -z "$files" || { echo "$files"; exit 1; }
 
 build:
     CGO_ENABLED=0 go build -mod=readonly -trimpath -o bin/breachsafe-evidence ./cmd/breachsafe-evidence
@@ -43,5 +43,11 @@ secrets:
 
 release-dry-run:
     ./build/release-dry-run.sh dist
+
+verify-epack-core assets os arch:
+    ./build/verify-epack-core-assets.sh "{{assets}}" "{{os}}" "{{arch}}"
+
+verify-spec-snapshot checkout:
+    ./build/verify-evidence-pack-snapshot.sh "{{checkout}}"
 
 check: check-fmt vet test race fuzz verify
