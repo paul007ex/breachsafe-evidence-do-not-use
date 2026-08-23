@@ -17,12 +17,24 @@ import (
 // MaxPathBytes bounds both staging and destination paths before filesystem access.
 const MaxPathBytes = 4096
 
+// ValidateDestination checks only the destination path syntax required by Publish. It never
+// accesses the filesystem or checks whether the destination exists.
+func ValidateDestination(destination string) error {
+	if !validPath(destination) {
+		return newError(CodeInvalidPath, errors.New("publication destination is invalid"))
+	}
+	return nil
+}
+
 // Publish moves a non-empty 0600 regular pack out of its private staging directory using the
 // supported platform's atomic no-replace operation. A failed call leaves staging intact and never
 // removes or replaces a destination.
 func Publish(staging, destination string) error {
-	if !validPath(staging) || !validPath(destination) || staging == destination {
+	if !validPath(staging) || staging == destination {
 		return newError(CodeInvalidPath, errors.New("publication paths are invalid"))
+	}
+	if err := ValidateDestination(destination); err != nil {
+		return err
 	}
 	if err := validateStaging(staging); err != nil {
 		return err

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # Evidence Pack v1 compatibility record
 
-- **Observed:** 2026-08-22
+- **Observed through:** 2026-08-23
 - **Normative candidate:** `locktivity/evidence-pack`
   `9b44a84b5fbf23103e0240e148f5678667aa2613`
 - **Selected implementation:** official components-disabled `epack-core` v0.3.0,
@@ -164,7 +164,14 @@ sha256:cd5a947c583834e023f5392756a406a5ef0b238604a211c5cdddf1a737c9ecbf
 ```
 
 Generated timestamps and manifest bytes differed between runs, while the semantic pack digest
-remained stable. Official extraction returned all three artifact byte sequences unchanged.
+remained stable. The internal coordinator repeated the build twice on Darwin and once on Linux. All
+three outputs were 11,210 bytes and retained the semantic digest above, but their exact outer-file
+SHA-256 values were respectively `c38dbc0f368d8fc85cf2c6165283cd0e61adf0042ea6454f61390c8d968ac13f`,
+`df935ef77a1cb88d647282177297e60ac98067bc41634cd45823e45f18c93e53`, and
+`d6f823c933c57b0145bbd79476fce25b7a0eadf2d32dab9dab93139120baee26`.
+Official `diff` reported all three artifacts unchanged, and official extraction returned every
+artifact byte sequence unchanged. The product result and later receipt must therefore record the
+semantic digest and exact file SHA-256 separately; neither is a synonym for the other.
 
 ## Hardened container observation
 
@@ -183,6 +190,12 @@ pinned by image digest. The process ran with:
 The official core reported v0.3.0, the expected commit, and `components_enabled: false`. A production
 image remains planned. Its final stage should contain no shell or package manager and must not expose
 a Docker socket.
+
+The composed internal coordinator path was then repeated with the pinned Linux arm64 core under the
+same non-root/network/filesystem/capability/resource shape using a pinned Go 1.26.6 image. It admitted
+the read-only real inputs, officially built and verified, atomically published to the only writable
+mount, removed its private attempt directory, and produced a pack that the Darwin core independently
+verified and extracted byte-for-byte.
 
 ## Command behavior
 

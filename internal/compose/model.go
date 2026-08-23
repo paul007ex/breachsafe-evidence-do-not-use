@@ -4,6 +4,12 @@
 // Package compose owns exact artifact-role admission into the private ePack input layout.
 package compose
 
+import (
+	"time"
+
+	"github.com/paul007ex/breachsafe-evidence/internal/epackcli"
+)
+
 const (
 	// MaxArtifactBytes matches the pinned ePack v0.3.0 and Draft per-artifact default.
 	MaxArtifactBytes int64 = 100 << 20
@@ -11,6 +17,12 @@ const (
 	MaxTotalBytes int64 = 3 * MaxArtifactBytes
 	// MaxSourcePathBytes bounds each deployment path before any filesystem access.
 	MaxSourcePathBytes = 4096
+	// MaxPackBytes bounds the verified .epack file before publication.
+	MaxPackBytes int64 = 512 << 20
+	// MaxDiagnosticBytes bounds each official-core output stream.
+	MaxDiagnosticBytes int64 = 64 << 10
+	// MaxAttemptDuration bounds one complete seal attempt when the caller allows longer.
+	MaxAttemptDuration = 5 * time.Minute
 
 	roleCount      = 3
 	copyBufferSize = 64 << 10
@@ -52,6 +64,27 @@ type Artifact struct {
 type Result struct {
 	Artifacts  []Artifact
 	TotalBytes int64
+}
+
+// SealConfig contains the deployment identity, fixed producer metadata, and final output path for
+// one attempt. Sources remain in Request so admission can retain its independently tested contract.
+type SealConfig struct {
+	Executable  string
+	Destination string
+	Metadata    epackcli.BuildMetadata
+}
+
+// SealResult reports verified pack identity without leaking the removed private workspace paths.
+// PackDigest is the official core's semantic digest; FileSHA256 is the exact published file hash.
+type SealResult struct {
+	Stream           string
+	PackDigest       string
+	FileSHA256       string
+	PackBytes        int64
+	ArtifactCount    int
+	InputBytes       int64
+	Core             epackcli.Identity
+	WorkspaceRemoved bool
 }
 
 type limits struct {

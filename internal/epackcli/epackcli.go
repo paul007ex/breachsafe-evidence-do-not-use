@@ -65,6 +65,12 @@ type BuildMetadata struct {
 	BreachSAFEVersion string
 }
 
+// Validate checks the fixed build metadata contract without accessing the filesystem or launching
+// the official core. BuildAndVerify repeats this check before every build.
+func (m BuildMetadata) Validate() error {
+	return validateMetadata(m)
+}
+
 // Layout is the coordinator-owned private workspace layout consumed by Client.
 type Layout struct {
 	CBOM        string
@@ -204,7 +210,7 @@ func (c *Client) BuildAndVerify(ctx context.Context, metadata BuildMetadata) (Ve
 	if err := ctx.Err(); err != nil {
 		return VerifiedPack{}, contextError(operationBuild, err, Diagnostics{})
 	}
-	if err := validateMetadata(metadata); err != nil {
+	if err := metadata.Validate(); err != nil {
 		return VerifiedPack{}, err
 	}
 	if err := verifyExecutable(c.executable, c.expected, operationBuild); err != nil {

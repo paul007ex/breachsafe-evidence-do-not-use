@@ -242,12 +242,47 @@ Darwin uses `renameatx_np(..., RENAME_EXCL)` and Linux uses
 There is no absence precheck, `os.Rename`, copy, or hard-link fallback; every unsupported platform
 fails with a stable code. Thirty-two concurrent contenders produced exactly one winner, and an
 actual Linux `/tmp`-to-`/dev/shm` attempt failed closed across filesystems. The selected operation is
-namespace-atomic. Crash-durability and file/directory sync policy remain explicit work for the later
-attempt coordinator and are not implied by this slice.
+namespace-atomic. Crash-durability and file/directory sync policy remain explicit later hardening and
+are not implied by namespace publication or the attempt transaction.
 
-The coordinator enforces byte, count, diagnostic, deadline, and publication limits. The supported
-container or host launcher enforces CPU, memory, PID, filesystem, capability, and network limits.
-Documentation and receipts must identify which layer enforced each limit.
+Issue #3 pressure-tested and accepted the attempt transaction on 2026-08-23:
+
+| Attempt property | Accepted M0 value |
+| --- | ---: |
+| Destination parent | final non-symlink directory; no group/world write bits |
+| Private attempt directory | random child of destination parent; exact mode 0700 |
+| One official-core stdout or stderr stream | 65,536 bytes (64 KiB) |
+| Complete attempt duration | 5 minutes; a shorter caller deadline wins |
+| Verified staging pack | 536,870,912 bytes (512 MiB) |
+| Post-commit cleanup result | success plus explicit empty-workspace warning; never a retry error |
+
+The selected pattern is one transaction script with compensation before the native publication
+commit point. A caller-supplied workspace/client was rejected because it fragments same-filesystem,
+limit, and cleanup guarantees across hosts. A generic Builder/workflow registry was rejected because
+one fixed transaction does not justify the workspace/plugin abstraction this ADR excludes.
+
+The parent-mode rule prevents mutation by a different unprivileged UID; it is not a same-UID
+sandbox. Ancestor-path replacement, a process with the coordinator's mutation authority, and a
+mutable executable path remain authorized-host deployment assumptions pending the remaining
+immutable-image/path-to-exec proof in issue #3.
+
+The coordinator preflights request shape and producer metadata before filesystem or child work,
+creates the private directory beside the destination, admits exact files, invokes official build and
+integrity verification, opens and hashes the bounded verified output, removes everything except that
+output, and atomically publishes. Every pre-commit failure removes the attempt directory and leaves
+the destination absent or unchanged. Publication is irreversible; inability to remove the now-empty
+directory is returned as explicit result state rather than an error that invites an unsafe retry.
+
+Two repeated Darwin builds and one Linux build over identical artifacts retained semantic digest
+`sha256:cd5a947c583834e023f5392756a406a5ef0b238604a211c5cdddf1a737c9ecbf` and official
+artifact equality but had three different outer-file SHA-256 values. The result and later receipt
+must distinguish upstream `pack_digest` from exact `.epack` file SHA-256 and must not claim archive
+byte reproducibility.
+
+The internal coordinator now enforces artifact and pack bytes, counts, diagnostic capture, deadline,
+cleanup, and publication semantics. The future request adapter owns its encoded-byte and nesting
+limits. The supported container or host launcher enforces CPU, memory, PID, filesystem, capability,
+and network limits. Documentation and receipts must identify which layer enforced each limit.
 
 ## Consequences
 

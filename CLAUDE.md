@@ -72,8 +72,9 @@ the first pack behavior.
 
 ## Design pattern
 
-Use an **artifact compiler pipeline**: functional admission core, imperative shell, and one narrow
-anti-corruption seam around the pre-1.0 official core process contract.
+Use an **artifact compiler pipeline**: one transaction-script attempt coordinator, a functional
+admission core, an imperative shell, and one narrow anti-corruption seam around the pre-1.0 official
+core process contract.
 
 ```text
 exact CycloneDX CBOM
@@ -81,8 +82,8 @@ exact CycloneDX CBOM
         `-> external Mint-OSCAL -> exact POA&M
 
 exact CBOM + optional digest-linked POA&M + same PDF
-        -> validate roles + bounds + expected digests + claim state
-        -> pinned epack-core build -> verify -> atomic no-clobber publish
+        -> preflight -> private same-filesystem attempt -> admit exact bytes
+        -> pinned epack-core build -> verify -> bound/hash -> clean -> atomic publish
 ```
 
 Keep the command entry point tiny. Package by capability, not generic controller/service/repository
@@ -125,6 +126,8 @@ testdata/                             license-safe artifacts, vectors, and golde
   wait for cancellation cleanup, and never perform a runtime binary download.
 - Write to a same-filesystem temporary target, run pinned `epack verify --integrity-only`, then
   atomically publish without clobbering an existing output.
+- Record the official semantic `pack_digest` separately from the exact outer `.epack` file SHA-256.
+  Repeated official builds are not assumed to produce byte-identical archives.
 - Record the Go version, module/source commit, ePack version/commit/platform SHA-256, Evidence Pack
   spec commit, renderer version, binary version, and build commit in release evidence.
 

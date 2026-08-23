@@ -36,6 +36,25 @@ func TestPublishMovesNewFile(t *testing.T) {
 	}
 }
 
+func TestValidateDestinationChecksSyntaxWithoutPrecheckingFilesystem(t *testing.T) {
+	t.Parallel()
+
+	directory := privateDirectory(t)
+	missing := filepath.Join(directory, "missing.epack")
+	if err := ValidateDestination(missing); err != nil {
+		t.Fatalf("ValidateDestination(missing) error = %v", err)
+	}
+	existing := filepath.Join(directory, "existing.epack")
+	mustWrite(t, existing, []byte("existing"), 0o600)
+	if err := ValidateDestination(existing); err != nil {
+		t.Fatalf("ValidateDestination(existing) error = %v", err)
+	}
+	root := filepath.VolumeName(directory) + string(filepath.Separator)
+	if err := ValidateDestination(root); CodeOf(err) != CodeInvalidPath {
+		t.Fatalf("ValidateDestination(root) error = %v, want %s", err, CodeInvalidPath)
+	}
+}
+
 func TestPublishDoesNotReplaceExistingPaths(t *testing.T) {
 	t.Parallel()
 
