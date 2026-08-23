@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -482,6 +483,16 @@ func validateVerifyResult(result verifyResult, stream string) error {
 }
 
 func decodeStrict(value []byte, destination any) error {
+	if !utf8.Valid(value) {
+		return errors.New("child JSON was not valid UTF-8")
+	}
+	expected, err := expectedJSONFields(destination)
+	if err != nil {
+		return err
+	}
+	if err := requireExactObjectFields(value, expected); err != nil {
+		return err
+	}
 	decoder := json.NewDecoder(bytes.NewReader(value))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(destination); err != nil {
@@ -490,6 +501,73 @@ func decodeStrict(value []byte, destination any) error {
 	var trailing any
 	if err := decoder.Decode(&trailing); err != io.EOF {
 		return errors.New("child JSON contained trailing data")
+	}
+	return nil
+}
+
+func expectedJSONFields(destination any) ([]string, error) {
+	switch destination.(type) {
+	case *versionResult:
+		return []string{
+			"version", "commit", "build_date", "go_version", "os", "arch", "components_enabled",
+		}, nil
+	case *buildResult:
+		return []string{"path", "stream"}, nil
+	case *verifyResult:
+		return []string{
+			"verified", "stream", "pack_digest", "artifact_count", "attestation_count",
+			"attestations", "artifact_errors", "pack_digest_error", "attestation_errors",
+			"embedded_errors",
+		}, nil
+	default:
+		return nil, errors.New("unsupported child JSON result type")
+	}
+}
+
+func requireExactObjectFields(value []byte, expected []string) error {
+	expectedSet := make(map[string]struct{}, len(expected))
+	for _, field := range expected {
+		expectedSet[field] = struct{}{}
+	}
+	seen := make(map[string]struct{}, len(expected))
+	decoder := json.NewDecoder(bytes.NewReader(value))
+	opening, err := decoder.Token()
+	if err != nil {
+		return fmt.Errorf("decode child JSON object: %w", err)
+	}
+	if delimiter, ok := opening.(json.Delim); !ok || delimiter != '{' {
+		return errors.New("child JSON result was not an object")
+	}
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return fmt.Errorf("decode child JSON field: %w", err)
+		}
+		field, ok := token.(string)
+		if !ok {
+			return errors.New("child JSON object contained a non-string field name")
+		}
+		if _, allowed := expectedSet[field]; !allowed {
+			return errors.New("child JSON object contained an unexpected field")
+		}
+		if _, duplicate := seen[field]; duplicate {
+			return errors.New("child JSON object contained a duplicate field")
+		}
+		seen[field] = struct{}{}
+		var discarded json.RawMessage
+		if err := decoder.Decode(&discarded); err != nil {
+			return fmt.Errorf("decode child JSON field value: %w", err)
+		}
+	}
+	closing, err := decoder.Token()
+	if err != nil {
+		return fmt.Errorf("decode child JSON object close: %w", err)
+	}
+	if delimiter, ok := closing.(json.Delim); !ok || delimiter != '}' {
+		return errors.New("child JSON object was not closed")
+	}
+	if len(seen) != len(expectedSet) {
+		return errors.New("child JSON object omitted a required field")
 	}
 	return nil
 }

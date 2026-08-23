@@ -79,6 +79,14 @@ func writeVersion(mode string) {
 	if mode == "missing-components-field" {
 		delete(result, "components_enabled")
 	}
+	if mode == "wrong-case-components-field" {
+		delete(result, "components_enabled")
+		result["COMPONENTS_ENABLED"] = false
+	}
+	if mode == "duplicate-components-field" {
+		writeJSONWithDuplicate(result, `"components_enabled":false`)
+		return
+	}
 	writeJSON(result)
 }
 
@@ -125,6 +133,10 @@ func writeVerify(mode string) {
 	}
 	if mode == "verify-missing-pack-digest-error" {
 		delete(result, "pack_digest_error")
+	}
+	if mode == "verify-duplicate-attestation-count" {
+		writeJSONWithDuplicate(result, `"attestation_count":0`)
+		return
 	}
 	writeJSON(result)
 }
@@ -182,4 +194,12 @@ func writeJSON(value any) {
 	if err := encoder.Encode(value); err != nil {
 		os.Exit(74)
 	}
+}
+
+func writeJSONWithDuplicate(value any, duplicate string) {
+	contents, err := json.Marshal(value)
+	if err != nil || len(contents) == 0 || contents[len(contents)-1] != '}' {
+		os.Exit(74)
+	}
+	_, _ = fmt.Fprintf(os.Stdout, "%s,%s}\n", contents[:len(contents)-1], duplicate)
 }
