@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-package evidencepdf
+package pdf
 
 import (
 	"strings"

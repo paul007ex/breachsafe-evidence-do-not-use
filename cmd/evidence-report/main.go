@@ -13,8 +13,8 @@ import (
 
 	"github.com/paul007ex/breachsafe-evidence/internal/admission"
 	"github.com/paul007ex/breachsafe-evidence/internal/evidenceapp"
-	"github.com/paul007ex/breachsafe-evidence/internal/evidencepdf"
 	"github.com/paul007ex/breachsafe-evidence/internal/fault"
+	"github.com/paul007ex/breachsafe-evidence/internal/pdf"
 )
 
 var (
@@ -45,7 +45,7 @@ func run(arguments []string) int {
 	result, err := evidenceapp.RenderFiles(ctx, evidenceapp.FileRequest{
 		RequestPath: *requestPath, CBOMPath: *cbomPath, ScanJSONPath: *scanPath,
 		PDFPath: *pdfPath, ResultPath: *resultPath,
-	}, evidencepdf.New(build.GeneratorVersion, build.GeneratorCommit), admission.DefaultLimits(), build)
+	}, pdf.New(build.GeneratorVersion, build.GeneratorCommit), admission.DefaultLimits(), build)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return fault.ExitCode(err)

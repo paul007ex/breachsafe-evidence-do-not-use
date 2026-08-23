@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-package evidencepdf
+package pdf
 
 import (
 	"context"
@@ -130,10 +130,10 @@ func (layout *layout) compose() error {
 
 func (layout *layout) newPage(section string) error {
 	if err := layout.ctx.Err(); err != nil {
-		return fault.Wrap(fault.CodeCanceled, "evidencepdf.paginate", err)
+		return fault.Wrap(fault.CodeCanceled, "pdf.paginate", err)
 	}
 	if layout.pdf.PageNo() >= hardMaxPages {
-		return fault.Format(fault.CodeLimitExceeded, "evidencepdf.paginate", "pages", "report would exceed hard maximum of %d pages", hardMaxPages)
+		return fault.Format(fault.CodeLimitExceeded, "pdf.paginate", "pages", "report would exceed hard maximum of %d pages", hardMaxPages)
 	}
 	layout.section = section
 	layout.pdf.AddPage()
