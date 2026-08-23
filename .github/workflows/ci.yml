@@ -142,7 +142,7 @@ jobs:
 
       - name: Scan for secrets
         run: |
-          go install github.com/gitleaks/gitleaks/v8@v8.30.1
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
           gitleaks detect --redact --exit-code 1
 
       - name: Check REUSE licensing
