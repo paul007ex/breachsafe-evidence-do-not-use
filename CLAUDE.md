@@ -49,6 +49,12 @@ the first pack behavior.
   output, caller cancellation, and verified release identity. Do not import ePack Go packages,
   download binaries at runtime, copy implementation source, or enable components. Direct public Go
   packages are an ADR-governed fallback only.
+- **Scratch is the selected runtime, not release permission.** Assemble only the copy-only scratch
+  image defined by ADR 0002 from already-qualified bytes. Keep both sibling executables root-owned,
+  run numeric nonroot, expose only the private output seed, and add no base distribution, shell,
+  package manager, or runtime fetch. Never upload, push, or otherwise distribute an image or bundle
+  until issue #31 clears the official-core vulnerability gate and issue #32 proves complete compiled
+  dependency attribution.
 - **No parallel envelope.** Do not add BagIt, a custom manifest, ZIP writer, path policy, hash,
   extractor, merger, signer, verifier, workspace, registry, remote, or fallback format.
 - **Artifact-in.** Collection, tool execution, orchestration, authorization, interpretation, OSCAL
@@ -160,7 +166,11 @@ git diff --check
 Also require process-seam and runtime-download guards, real-artifact exact-byte round trips, official
 core extraction, pinned-vector discovery counts, CGO-disabled supported-target coordinator builds,
 official binary checksum/provenance/license checks, secret scan, SBOM/checksums, and provenance
-evidence. Report each gate as PASS, FAIL, or NOT RUN.
+evidence. The dispatch-only image rehearsal must prove reproducible OCI bytes, the exact scratch
+tree/configuration, and the hardened launcher shape without uploading or pushing. Binary-mode
+official-core vulnerability qualification and complete compiled-dependency attribution remain
+separate blocking gates; an image-structure PASS cannot replace them. Report each gate as PASS,
+FAIL, or NOT RUN.
 
 ## Working process
 

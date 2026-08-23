@@ -2,7 +2,7 @@
 # Evidence compiler context and package graph
 
 - **Date:** 2026-08-23
-- **State:** ADR 0002 accepted; bounded M0 `seal` vertical slice implemented
+- **State:** M0 `seal` implemented; unpublished scratch runtime selected; release blockers open
 - **Decision authority:** [ADR 0002](../decisions/0002-use-pinned-epack-core-process-boundary.md)
 - **Architecture tracker:** [GitHub issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
 - **Navigation:** [Documentation index](../README.md)
@@ -12,6 +12,7 @@
 - [Boundary](#boundary)
 - [Context and trust boundaries](#context-and-trust-boundaries)
 - [Execution sequence](#execution-sequence)
+- [Supported runtime image](#supported-runtime-image)
 - [Standalone and Enterprise paths](#standalone-and-enterprise-paths)
 - [Ownership](#ownership)
 - [State machine](#state-machine)
@@ -129,9 +130,51 @@ coordinator never reopens the caller paths after its bounded copy, so a source-p
 change the bytes given to ePack. `epack inspect` and `epack diff` are information operations. Neither
 is verification.
 The initial product seam needs only version discovery, `build`, and `verify`. The command resolves
-the core only as an exact sibling of the real running coordinator executable. The later supported
-bundle or image must make that directory immutable; no request, option, environment value, relative
-path, or `PATH` lookup selects the core.
+the core only as an exact sibling of the real running coordinator executable. The selected scratch
+image makes that sibling directory root-owned and immutable under the supported launcher contract;
+no request, option, environment value, relative path, or `PATH` lookup selects the core. Generic
+host archives remain mutable convenience artifacts, not the security proof.
+
+## Supported runtime image
+
+```text
+CONTENT-ADDRESSED READ-ONLY SCRATCH ROOTFS
+
+/opt/breachsafe/bin/
+  breachsafe-evidence   root:root 0555
+  epack-core            root:root 0555
+
+/licenses/
+  breachsafe/           root:root 0755 -> files 0444
+  epack/                root:root 0755 -> files 0444
+
+/output                 65532:65532 0700 -> sole writable volume
+
+OCI config
+  user        65532:65532
+  entrypoint  /opt/breachsafe/bin/breachsafe-evidence
+  command     seal
+  stop        SIGTERM
+```
+
+The authorized launcher supplies read-only `/inputs` and one writable `/output`; makes the rootfs
+read-only; sets no network; drops all capabilities; enables `no-new-privileges`; bounds CPU, memory,
+and PIDs; and exposes neither a Docker socket nor any mount over `/opt/breachsafe/bin`. These are
+launcher controls, not Go receipt claims. Root/daemon authority remains inside the trusted host.
+
+The output parent policy still applies. A new named volume inherits the image's numeric owner and
+0700 mode. A bind mount or persistent volume must be prepared with the same owner and without
+group/world write bits. A world-writable output mount fails closed rather than being repaired by a
+root product process.
+
+The copy-only Dockerfile consumes an exact target-specific context produced after core
+checksum/SLSA/native qualification. It has no build stage, base distribution, shell, package
+manager, network fetch, or image push. Dispatch CI builds two no-cache OCI archives with fixed
+timestamps and requires byte equality, then inspects/runs one ephemerally and generates an SBOM.
+
+The shape is not yet distributable. Issue #31 blocks on known vulnerabilities compiled into the
+official v0.3.0 core; issue #32 blocks on complete dependency attribution. Neither a green image
+shape job nor the runtime immutability proof waives those supply-chain gates.
 
 ## Standalone and Enterprise paths
 
@@ -170,6 +213,7 @@ accepted governed correlation attestation.
 | Artifact roles and attempt lifecycle | `internal/compose` | Implemented and internally adapted | Descriptor-swap, stage failure, deadline, output limit, cleanup, and real-core tests |
 | Child-process contract | `internal/epackcli` | Implemented and internally coordinated | Version, argv, env, cancellation, diagnostics, exit tests |
 | Publication | `internal/publish` | Implemented and internally coordinated | Kernel collision, concurrency, cross-device, staging-policy, and hardened-container tests |
+| Scratch image assembly | `build/` plus authorized launcher | Implemented as unpublished proof | Exact context, reproducible OCI, rootfs/config, mutation, and hardened real-artifact probes |
 | Report semantics | `internal/report` | Planned M1 | Field provenance and state fixtures |
 | PDF bytes | selected Go renderer | Candidate not accepted | Rendered images, text, metadata, Unicode, pagination |
 | CBOM and producer JSON | QuReddy or another producer | Outside | Exact digest and producer provenance |
@@ -229,6 +273,9 @@ internal/publish/
 internal/version/
   version.go
 build/
+  assemble-container-context.sh
+  container/Dockerfile
+  container_contract_test.go
   epack-core.lock.json
 testdata/evidence/
 tests/
@@ -238,10 +285,10 @@ go.sum
 
 This is a dependency map, not a file quota. Issue #18 created only the foundation files exercised by
 help, version, build, tests, or gates. Issues #3 and #8 own the strict transport adapter, coordinated
-admission/build/verify/publication transaction, command wiring, and remaining immutable-image and
-compatibility hardening. `internal/report` and `internal/pdf` arrive only with M1
-behavior. Do not create empty packages, generic service/repository/controller layers, a workspace
-abstraction, or speculative interfaces.
+admission/build/verify/publication transaction and command wiring. Issue #10 owns the implemented
+unpublished scratch-image proof plus remaining compatibility and conformance disposition.
+`internal/report` and `internal/pdf` arrive only with M1 behavior. Do not create empty packages,
+generic service/repository/controller layers, a workspace abstraction, or speculative interfaces.
 
 Dependency direction:
 
@@ -281,6 +328,7 @@ it upstream and apply ADR 0002's revisit rule.
 ```text
 M0: seal exact existing artifacts
   #7 docs -> #18 Go foundation -> #6 pins -> #8 seam -> #3 hardening -> #10 proof
+  release eligibility also requires #31 vulnerability and #32 attribution closure
 
 M1: one honest standalone PDF
   #4 CBOM/report contract -> #5 renderer -> #19 authorized host handoff

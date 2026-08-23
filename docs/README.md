@@ -51,9 +51,11 @@ not yet render reports.
 | --- | --- | --- |
 | Go architecture | Accepted design | ADR 0002 and issue #17 |
 | Official core real-artifact path | Verified in host and hardened-container probes | Compatibility record |
+| Copy-only scratch runtime | Implemented as unpublished reproducible assembly proof | ADR 0002, build record, and issue #10 |
+| Scratch image distribution | Blocked by core vulnerabilities and incomplete attribution | Issues #31 and #32 |
 | Public ePack API fallback | Verified in isolated probe; not selected for M0 | Compatibility record |
 | QuReddy CBOM to Mint POA&M | Verified with Mint 0.1.13 semantic checks | Compatibility record |
-| Go foundation through bounded `seal` vertical slice | Implemented; immutable image and conformance gates remain | Issues #18, #6, #8, #3, and #10; seal transport v1 |
+| Go foundation through bounded `seal` vertical slice | Implemented; compatibility and conformance gates remain | Issues #18, #6, #8, #3, and #10; seal transport v1 |
 | Go CycloneDX CBOM parser | Candidate observed; not accepted | Issue #4 |
 | Go PDF renderer | Planned; candidate not accepted | Issue #5 |
 | Authorized PDF consumer | Planned; license boundary required | Issue #19 |

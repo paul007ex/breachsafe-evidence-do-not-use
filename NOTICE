@@ -27,6 +27,9 @@ Supported distributions may include the unmodified epack-core executable:
   Licensed under the Apache License, Version 2.0.
 
 Build assembly verifies and includes the exact upstream epack LICENSE and
-NOTICE files. Machine-readable pin metadata also references the Evidence Pack
-Specification, Copyright 2026 Locktivity Inc., licensed under Apache-2.0. No
-upstream implementation or specification content is relicensed as PolyForm.
+NOTICE files. Those top-level files alone do not establish complete attribution
+for every dependency compiled into the epack-core executable; distribution is
+blocked until that inventory is reconciled under issue #32. Machine-readable pin
+metadata also references the Evidence Pack Specification, Copyright 2026
+Locktivity Inc., licensed under Apache-2.0. No upstream implementation or
+specification content is relicensed as PolyForm.
