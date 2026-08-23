@@ -50,7 +50,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          files="$(gofmt -l cmd internal)"
+          files="$(gofmt -l cmd internal build/*.go)"
           test -z "$files" || { echo "$files"; exit 1; }
 
       - name: Verify tidy module graph
@@ -276,3 +276,67 @@ jobs:
           for subject in dist/breachsafe-evidence-*; do
             gh attestation verify "$subject" --repo "$GITHUB_REPOSITORY"
           done
+
+  upstream-pin-rehearsal:
+    name: verify pinned ePack and specification snapshot
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact Evidence Pack snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: locktivity/evidence-pack
+          ref: 9b44a84b5fbf23103e0240e148f5678667aa2613
+          path: .upstream/evidence-pack
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install the pinned SLSA verifier
+        run: |
+          verifier_version="$(jq -r '.slsa.verifier_version' build/epack-core.lock.json)"
+          test "$verifier_version" = v2.7.1
+          mkdir -p "$RUNNER_TEMP/breachsafe-pin-tools"
+          GOBIN="$RUNNER_TEMP/breachsafe-pin-tools" \
+            go install github.com/slsa-framework/slsa-verifier/v2/cli/slsa-verifier@"$verifier_version"
+
+      - name: Fetch exact build-time inputs
+        run: |
+          epack_asset_dir="$RUNNER_TEMP/breachsafe-epack-assets"
+          mkdir -p "$epack_asset_dir"
+          echo "EPACK_ASSET_DIR=$epack_asset_dir" >>"$GITHUB_ENV"
+
+          asset_base="$(jq -r '.release.asset_base_url' build/epack-core.lock.json)"
+          mapfile -t release_assets < <(
+            jq -r '.release.checksums.name,
+              (.artifacts[] | select(.goos == "linux" and .goarch == "amd64") |
+                .name, .provenance_name)' build/epack-core.lock.json
+          )
+          test "${#release_assets[@]}" -eq 3
+          for asset_name in "${release_assets[@]}"; do
+            curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+              --output "$epack_asset_dir/$asset_name" "$asset_base/$asset_name"
+          done
+
+          while IFS=$'\t' read -r license_name license_url; do
+            curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+              --output "$epack_asset_dir/$license_name" "$license_url"
+          done < <(jq -r '.licenses[] | [.name, .url] | @tsv' build/epack-core.lock.json)
+
+      - name: Verify exact core bytes, SLSA provenance, and native identity
+        env:
+          SLSA_VERIFIER: ${{ runner.temp }}/breachsafe-pin-tools/slsa-verifier
+        run: ./build/verify-epack-core-assets.sh "$EPACK_ASSET_DIR" linux amd64
+
+      - name: Verify exact specification and vector snapshot
+        run: ./build/verify-evidence-pack-snapshot.sh .upstream/evidence-pack

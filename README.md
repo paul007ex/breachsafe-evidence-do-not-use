@@ -63,6 +63,7 @@ PolyForm terms or use a separately reviewed implementation boundary.
 - [ADR 0001: superseded direct public API decision](docs/decisions/0001-portable-evidence-pack-envelope.md)
 - [System and package context](docs/architecture/evidence-pack-context.md)
 - [Pinned compatibility record](docs/compatibility/evidence-pack-v1.md)
+- [Machine-readable upstream pins](build/README.md)
 - [Delivery requirements](docs/requirements/evidence-pack-plan.md)
 - [Documentation index](docs/README.md)
 - [Architecture issue #17](https://github.com/paul007ex/breachsafe-evidence/issues/17)
@@ -77,11 +78,13 @@ interoperability verifier.
 
 ## Current state
 
-ADR 0002 and the GitHub milestone graph define the selected design. Issue #18 establishes the
-active Go 1.26 foundation with a help/version-only command and enforced gates; it does not add pack
-or report behavior. The inherited scaffold remains retired under a non-runtime archive. Issue #8
-adds the first sealer behavior after the machine-readable pins in issue #6. The Go PDF renderer
-remains a separate, evidence-gated dependency choice under issue #5.
+ADR 0002 and the GitHub milestone graph define the selected design. The active Go 1.26 foundation
+still exposes only help/version behavior. Machine-readable locks now pin all four official
+components-disabled ePack v0.3.0 core artifacts, signed provenance, Apache attribution bytes, and
+the complete Draft candidate/vector allowlist. No upstream binary or implementation source is
+checked in, and no runtime downloader exists. The inherited scaffold remains retired under a
+non-runtime archive. Issue #8 adds the first sealer behavior; the Go PDF renderer remains a
+separate, evidence-gated dependency choice under issue #5.
 
 The minimum local gates are:
 

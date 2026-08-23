@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"os"
 	"testing"
 )
 
@@ -31,6 +32,39 @@ func TestCurrentReportsExpectedIdentity(t *testing.T) {
 	}
 	if got.EpackCore.ComponentsEnabled {
 		t.Fatal("components_enabled = true, want false")
+	}
+}
+
+func TestCurrentIdentityMatchesUpstreamLock(t *testing.T) {
+	t.Parallel()
+
+	file, err := os.Open("../../build/epack-core.lock.json")
+	if err != nil {
+		t.Fatalf("Open(epack-core.lock.json) error = %v", err)
+	}
+	t.Cleanup(func() {
+		if err := file.Close(); err != nil {
+			t.Errorf("Close(epack-core.lock.json) error = %v", err)
+		}
+	})
+	var lock struct {
+		Version string `json:"version"`
+		Source  struct {
+			Commit string `json:"commit"`
+		} `json:"source"`
+		ExpectedVersion struct {
+			ComponentsEnabled bool `json:"components_enabled"`
+		} `json:"expected_version"`
+		EvidencePackSpecCommit string `json:"evidence_pack_spec_commit"`
+	}
+	if err := json.NewDecoder(file).Decode(&lock); err != nil {
+		t.Fatalf("Decode(epack-core.lock.json) error = %v", err)
+	}
+
+	got := Current().EpackCore
+	if got.Version != lock.Version || got.Commit != lock.Source.Commit ||
+		got.SpecCommit != lock.EvidencePackSpecCommit || got.ComponentsEnabled != lock.ExpectedVersion.ComponentsEnabled {
+		t.Fatalf("compiled ePack identity = %#v, lock = %#v", got, lock)
 	}
 }
 

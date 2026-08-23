@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "name": "epack-core",
+  "version": "0.3.0",
+  "tag": "v0.3.0",
+  "source": {
+    "repository": "https://github.com/locktivity/epack",
+    "commit": "878ccdf734dcd16fb51467eb2a4c2e5ce0fd54e8",
+    "license": "Apache-2.0"
+  },
+  "release": {
+    "page_url": "https://github.com/locktivity/epack/releases/tag/v0.3.0",
+    "asset_base_url": "https://github.com/locktivity/epack/releases/download/v0.3.0",
+    "published_at": "2026-07-27T19:24:22Z",
+    "github_immutable": false,
+    "checksums": {
+      "name": "checksums.txt",
+      "size": 1496,
+      "sha256": "6b8f321f3f3065b4b0302d23fd06628cc5f40d8245fae175f61f523fb248cf86"
+    }
+  },
+  "expected_version": {
+    "version": "0.3.0",
+    "commit": "878ccdf734dcd16fb51467eb2a4c2e5ce0fd54e8",
+    "go_version": "go1.26.0",
+    "build_date": "unknown",
+    "components_enabled": false
+  },
+  "slsa": {
+    "verifier_version": "v2.7.1",
+    "source_uri": "github.com/locktivity/epack",
+    "source_tag": "v0.3.0",
+    "builder_id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/builder_go_slsa3.yml@refs/tags/v2.1.0"
+  },
+  "evidence_pack_spec_commit": "9b44a84b5fbf23103e0240e148f5678667aa2613",
+  "licenses": [
+    {
+      "name": "LICENSE",
+      "size": 11355,
+      "url": "https://raw.githubusercontent.com/locktivity/epack/878ccdf734dcd16fb51467eb2a4c2e5ce0fd54e8/LICENSE",
+      "sha256": "39109bdf80867fe04ee1e94b8487d1c97ea01e3c9441894984f08c05d351754e"
+    },
+    {
+      "name": "NOTICE",
+      "size": 868,
+      "url": "https://raw.githubusercontent.com/locktivity/epack/878ccdf734dcd16fb51467eb2a4c2e5ce0fd54e8/NOTICE",
+      "sha256": "659abd7b85541572a40a667902cafdc9ba107b5ebb6b2695f1e8ef31f62ddfbd"
+    }
+  ],
+  "artifacts": [
+    {
+      "goos": "darwin",
+      "goarch": "amd64",
+      "name": "epack-core-darwin-amd64",
+      "size": 21728176,
+      "sha256": "92f055bcdae446e01f383a2eaabc4e691997804573de27508fb3097bea560adf",
+      "provenance_name": "epack-core-darwin-amd64.intoto.jsonl",
+      "provenance_size": 23027,
+      "provenance_sha256": "07ebd88cfeba88aac1a274ff09c872bfc4035e0ad3f28c734926a0f9ef103ee1"
+    },
+    {
+      "goos": "darwin",
+      "goarch": "arm64",
+      "name": "epack-core-darwin-arm64",
+      "size": 20427650,
+      "sha256": "6d3456d0052cd944a40a47dc2d400ba720bdd4b7c15ebb97c9d55b46ad5c3903",
+      "provenance_name": "epack-core-darwin-arm64.intoto.jsonl",
+      "provenance_size": 22979,
+      "provenance_sha256": "0195aa099f1ad56089ce2561ff2ddc5cf163cb7abf1d5255cb9f4442773805f1"
+    },
+    {
+      "goos": "linux",
+      "goarch": "amd64",
+      "name": "epack-core-linux-amd64",
+      "size": 21119138,
+      "sha256": "3fb1170974e730234d2b58fc5ad9041aca0afd2289ab8a5bb1cdae55bca8cfd1",
+      "provenance_name": "epack-core-linux-amd64.intoto.jsonl",
+      "provenance_size": 22979,
+      "provenance_sha256": "9e5b52d407787000694473c9ad4b83205aae07fec1cf0dec4dd4284b058c7ef3"
+    },
+    {
+      "goos": "linux",
+      "goarch": "arm64",
+      "name": "epack-core-linux-arm64",
+      "size": 19726498,
+      "sha256": "d8c3d1b0083c658b912bd4bcd8a57f08393ede2d01db424e753fac049a5a37c5",
+      "provenance_name": "epack-core-linux-arm64.intoto.jsonl",
+      "provenance_size": 22879,
+      "provenance_sha256": "f9f3949b1bb22e0f38ac966a9c5b327dae758368964fea3ab2ef8175ee486e67"
+    }
+  ]
+}

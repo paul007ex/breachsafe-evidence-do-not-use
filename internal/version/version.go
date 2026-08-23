@@ -15,7 +15,7 @@ const (
 	schemaVersion = 1
 	programName   = "breachsafe-evidence"
 
-	// These expected values are promoted into the machine-readable lock by issue #6.
+	// These compiled values must match build/epack-core.lock.json; drift tests enforce the link.
 	expectedEpackVersion    = "0.3.0"
 	expectedEpackCommit     = "878ccdf734dcd16fb51467eb2a4c2e5ce0fd54e8"
 	expectedEpackSpecCommit = "9b44a84b5fbf23103e0240e148f5678667aa2613"

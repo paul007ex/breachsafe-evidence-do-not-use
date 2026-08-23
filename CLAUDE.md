@@ -34,8 +34,8 @@ operations, provenance, signing primitives, and verification.
 
 The inherited scaffold is retired and preserved only under `archive/legacy-cli-scaffold/`. It is
 not an alternate implementation and must not be extended. Issue #18 establishes the active Go
-foundation before product code begins. Issue #8 owns the first pack behavior after issue #6 lands
-the machine-readable upstream pins.
+foundation, and issue #6 pins every supported upstream byte and provenance identity. Issue #8 owns
+the first pack behavior.
 
 ## Standing invariants
 
