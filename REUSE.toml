@@ -1,16 +1,21 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 version = 1
 SPDX-PackageName = "breachsafe-evidence"
 SPDX-PackageSupplier = "BreachSAFE <security@breachsafe.io>"
 
-# `precedence = "override"` makes this annotation authoritative over any inline
-# SPDX header. The verbatim (non-Jinja) files — GitHub Actions workflows, issue
-# templates, CODE_OF_CONDUCT, etc. — cannot template their header (Jinja `{{ }}`
-# collides with Actions `${{ }}`), so they carry a fixed header. Override lets the
-# chosen `license` flip the whole tree, so `reuse lint` is clean in BOTH the
-# PolyForm and Apache variants.
+# The first table is the prospective license for BreachSAFE-owned evidence files.
+# The later, more specific table wins for the adapted Contributor Covenant.
 [[annotations]]
 path = "**"
 precedence = "override"
 SPDX-FileCopyrightText = "BreachSAFE"
-SPDX-License-Identifier = "Apache-2.0"
+SPDX-License-Identifier = "PolyForm-Noncommercial-1.0.0"
+
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "Contributor Covenant contributors",
+    "2026 BreachSAFE",
+]
+SPDX-License-Identifier = "CC-BY-4.0"

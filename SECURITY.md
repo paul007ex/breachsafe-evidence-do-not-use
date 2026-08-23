@@ -1,78 +1,66 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
-# Security Policy
-
-BreachSAFE Evidence is a BreachSAFE Quantum Platform component. We take vulnerability reports
-seriously.
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+# Security policy
 
 ## Contents
 
-1. [Supported versions](#1-supported-versions)
-2. [Report a vulnerability](#2-report-a-vulnerability)
-3. [Response targets](#3-response-targets)
-4. [Disclosure policy](#4-disclosure-policy)
-5. [Enforced security checks](#5-enforced-security-checks)
-6. [Security exceptions](#6-security-exceptions)
+- [Supported versions](#supported-versions)
+- [Report a vulnerability](#report-a-vulnerability)
+- [Security boundary](#security-boundary)
+- [Enforced checks](#enforced-checks)
+- [Exceptions](#exceptions)
 
-## 1. Supported versions
+## Supported versions
 
 | Version | Supported |
 |---|---|
-| `main` (development) | Yes |
+| `main` during development | Yes |
 | Latest published release | Yes |
-| Older releases | No |
+| Older releases | No backport commitment |
 
-Security fixes target `main` and the latest release. There is no backport commitment for
-earlier versions.
+## Report a vulnerability
 
-## 2. Report a vulnerability
+Do not file a public issue. Use
+[GitHub Security Advisories](https://github.com/paul007ex/breachsafe-evidence/security/advisories/new)
+and include impact, reproduction or proof of concept, tested commit/release, platform, and a safe
+contact method.
 
-**Do not file a public GitHub issue for vulnerabilities.**
+Targets are acknowledgement within five business days, initial assessment within ten, and a fix or
+coordinated-disclosure plan within thirty for critical/high findings.
 
-Use **GitHub Security Advisories** at
-https://github.com/paul007ex/breachsafe-evidence/security/advisories/new to report
-privately. The repository maintainer is automatically notified.
+## Security boundary
 
-### What to include
+The compiler processes untrusted artifact names, metadata, files, archives, and report content. The
+main risks are resource exhaustion; traversal or overwrite; source mutation; malformed pack or
+renderer input; evidence loss or false favorable state; unsafe temporary output; dependency
+substitution; and overclaiming integrity, authenticity, meaning, or compliance.
 
-- A description of the vulnerability and its impact
-- Reproduction steps or proof-of-concept
-- The version (commit SHA or release tag) you tested against
-- Your contact info for follow-up
+The product delegates pack-format and archive mechanics to pinned public epack APIs, but tests their
+actual behavior independently. It owns strict request decoding, explicit linkage, bounds,
+cancellation, cleanup, atomic no-clobber publication, redaction, stable errors, and honest report
+semantics.
 
-## 3. Response targets
+## Enforced checks
 
-- **Acknowledgement within 5 business days** of receipt
-- **Initial assessment within 10 business days** (severity classification, fix planning)
-- **Fix or disclosure timeline within 30 business days** for critical and high severity
-- **Coordinated disclosure** at a date you and the maintainer agree on
+- `go fmt`, `go vet`, selected lint, unit tests, race tests, and focused fuzz targets;
+- `go mod verify`, unexpected replace/workspace/vendor audit, `govulncheck`, and dependency license
+  inventory;
+- import guards against epack internals and excluded component/runtime packages;
+- pinned-vector discovery with pass/fail/skip/non-executing counts;
+- real-artifact byte-for-byte build, verify, extract, and official-core observation;
+- traversal, collisions, reserved paths, links/special entries, limits, mutation, tamper, cleanup,
+  and atomic-publication adversarial tests;
+- PDF text extraction and rendered-page inspection with bounded/adversarial fixtures;
+- secret scan, `reuse lint`, supported-target CGO-disabled builds, SBOM, checksums, and provenance.
 
-## 4. Disclosure policy
+No skipped, missing, undiscovered, or log-only case is security evidence. No public conformance claim
+is allowed while the compatibility record lists unresolved blockers.
 
-We follow **coordinated disclosure**: the reporter sends a private report; the maintainer
-acknowledges, classifies, and proposes a fix and disclosure date; both parties agree on timing;
-the fix is developed privately; on the agreed date the fix is published, a GitHub Security
-Advisory is posted with CVE assignment if eligible, and the reporter is credited unless they
-request otherwise. We will not pursue legal action against researchers who follow this policy.
+## Exceptions
 
-## 5. Enforced security checks
+Security exceptions require a reviewed decision record and a concrete expiry date or blocking issue:
 
-CI and the local `just gates` suite enforce:
-
-- **No `verify=False`, `shell=True`, `eval`/`exec`, or `pickle.loads`** on untrusted input
-- **No logging of secrets, full PEMs, or full subprocess output**
-- **`bandit`** static analysis at the MEDIUM+ threshold
-- **`pip-audit`** against the dependency tree
-- **`gitleaks`** secret scan
-- **`reuse lint`** for SPDX and license metadata
-
-## 6. Security exceptions
-
-Time-bounded security exceptions are documented in `docs/decisions/` as a decision record.
-Format:
-
-```
-SECURITY EXCEPTION ACCEPTED: <rule>, because <reason>, expires <date or issue link>
+```text
+SECURITY EXCEPTION ACCEPTED: <rule>, because <reason>, expires <date or issue>
 ```
 
-No exception exists until it is recorded and reviewed in the pull request that introduces it.
-Permanent silent exceptions do not exist.
+Silent or permanent exceptions do not exist.

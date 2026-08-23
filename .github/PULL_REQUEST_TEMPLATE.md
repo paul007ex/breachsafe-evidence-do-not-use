@@ -1,123 +1,81 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 
-## Summary
+## Outcome
 
-<!-- One paragraph describing what this PR does and why. -->
-
-## Type of change
-
-<!-- Check exactly one. One thing per PR. -->
-
-- [ ] feat — new feature
-- [ ] fix — bug fix
-- [ ] docs — documentation only
-- [ ] test — test changes only
-- [ ] refactor — internal restructure, no behavior change
-- [ ] build — build/dependency change
-- [ ] ci — CI/workflow change
-- [ ] chore — other maintenance
-- [ ] perf — performance improvement
-- [ ] security — security fix or hardening
+<!-- State the observable result and why it belongs in this repository. -->
 
 ## Related issue
 
-<!-- Link to the issue this PR addresses. If none, explain why. -->
-
 Fixes #
 
-### Fidelity to the issue's proposed fix
+## Change type
 
-- [ ] This PR implements the issue's `### Suggested fix` as written
-- [ ] This PR diverges from the suggested fix. Reason and rationale:
+- [ ] feature
+- [ ] fix
+- [ ] documentation
+- [ ] test
+- [ ] refactor
+- [ ] build/dependency
+- [ ] CI/release
+- [ ] security
 
-  -
+## Decision fidelity
 
-## Change governance (standing process rules)
+- [ ] The diff matches the issue's accepted outcome and stays one concern.
+- [ ] This is surgical, or the linked ADR contains a scored options table, steelman/kill shots,
+      `/tmp/go-pressuretest/` evidence, consequences, and acceptance gates.
+- [ ] No active code imports, executes, packages, tests, or releases archived scaffold material.
+- [ ] No epack internal/full-runtime import, copied pack logic, custom envelope, BagIt, or fallback
+      was added.
+- [ ] BreachSAFE packages remain internal, or a named external Go caller and reviewed public contract
+      are linked.
+- [ ] Collection, TAO, interpretation, OSCAL generation, tenancy, storage, entitlement, and trust
+      policy remain outside unless a separate accepted decision explicitly admits them.
+- [ ] First-party evidence files remain PolyForm Noncommercial; third-party licenses, attribution,
+      and historical grants remain intact.
 
-<!-- "Non-surgical" = diff > ~150 LOC or > ~8 files, OR labelled `major`, OR
-     touching a designated core path. Non-surgical changes are blocked by CI
-     unless a decision record is present. -->
+## Evidence and gates
 
-- [ ] This change is **surgical** (small, single-purpose) — no decision record required.
-- [ ] This change is **non-surgical**. A decision record is linked below and contains the
-      mandatory `## Options (A/B/C scored)`, `## Steelman`, and `## Pressure-test evidence`
-      sections (copied from `docs/decisions/TEMPLATE.md`):
+Record PASS, FAIL, or NOT RUN with a reason and link artifacts/logs.
 
-  Decision record: `docs/decisions/`
-- [ ] The change was pressure-tested in an isolated `/tmp` workstream, not the shared checkout
-      (evidence linked in the decision record).
+- [ ] `go fmt ./...`:
+- [ ] `go vet ./...`:
+- [ ] selected linter:
+- [ ] `go test ./...`:
+- [ ] `go test -race ./...`:
+- [ ] focused fuzz smoke:
+- [ ] `go mod verify` and replace/workspace/vendor audit:
+- [ ] module and compiled-package counts, reconciled to the accepted baseline:
+- [ ] `govulncheck ./...`:
+- [ ] import-boundary guard:
+- [ ] `reuse lint`:
+- [ ] secret scan:
+- [ ] CGO-disabled supported-target builds:
+- [ ] SBOM/checksum/provenance dry-run, when release-affecting:
+- [ ] `git diff --check`:
 
-## Decisions made
+For epack changes:
 
-<!-- List every micro-decision a future maintainer would ask "why did they do that?" about.
-     One line each. -->
+- [ ] exact module/spec/vector pins and discovery counts recorded;
+- [ ] real CBOM/OSCAL/JSON/PDF bytes round-trip exactly;
+- [ ] output independently observed with the pinned official core binary;
+- [ ] adversarial archive, limits, cancellation, cleanup, and atomic-publication matrix executed.
+- [ ] ADR numeric ceilings execute at the exact boundary and fail one unit beyond it.
 
--
+For PDF changes:
 
-## Audit checklist
+- [ ] dependency/license/module review complete;
+- [ ] extracted-text and rendered-page image matrix inspected;
+- [ ] long, empty, Unicode, adversarial, table, and multipage fixtures pass;
+- [ ] accessibility, PDF/A, metadata, font, link/bookmark, and encryption limits recorded;
+- [ ] the same rendered bytes serve download and pack input.
 
-Every box must be honestly checked or the PR is not ready.
+## Reviewer focus / deferred work
 
-### Scope
+<!-- Name risks, open questions, and issue-linked deferrals. -->
 
-- [ ] One thing per PR
-- [ ] Mechanical formatting changes are in a separate commit from behavior changes
-- [ ] No out-of-scope work bundled in
+## Contributor affirmation
 
-### Code
-
-- [ ] Every public function has a Google-style docstring
-- [ ] No `print()` in library code (only output adapters and the CLI write to stdout)
-- [ ] All datetimes are timezone-aware UTC
-- [ ] SPDX header on every new source file
-
-### Quality gates (run `just gates`)
-
-<!-- State PASS / FAIL / NOT RUN with reason. -->
-
-- [ ] `ruff check .` — PASS / FAIL / NOT RUN:
-- [ ] `ruff format --check .` — PASS / FAIL / NOT RUN:
-- [ ] `mypy src/<module> --strict` — PASS / FAIL / NOT RUN:
-- [ ] `pytest` (coverage floor enforced) — PASS / FAIL / NOT RUN: (N tests, X% coverage)
-- [ ] `bandit -r src/<module>` — PASS / FAIL / NOT RUN:
-- [ ] `pip-audit` — PASS / FAIL / NOT RUN:
-- [ ] `reuse lint` — PASS / FAIL / NOT RUN:
-- [ ] Secret scan (`gitleaks`) — PASS / FAIL / NOT RUN:
-
-### Tests
-
-- [ ] Every new function with non-trivial logic has at least one test
-- [ ] Error paths and boundary values are tested, not just happy paths
-- [ ] No new `@pytest.mark.skip` or marker-gated carve-outs
-- [ ] No coverage floor lowered and no gate weakened to make CI pass (no quality-theater)
-
-### Security bar (hard merge blockers)
-
-- [ ] No `verify=False` or `ssl.CERT_NONE` introduced
-- [ ] No `shell=True` introduced
-- [ ] No `eval`, `exec`, or `pickle.loads` on untrusted input
-- [ ] No logging of secrets, full PEMs, full traces, or full subprocess output
-- [ ] Subprocess calls have explicit `timeout`, list-form args, `shell=False`
-- [ ] No `random` for security-sensitive randomness (use `secrets`)
-
-### Dependencies
-
-<!-- Only relevant if pyproject.toml changed. -->
-
-- [ ] Every new dependency justified (replaces meaningful code, actively maintained,
-      redistribution-compatible license, recognizable maintainer)
-- [ ] `pip-audit` passes (no HIGH or CRITICAL CVEs) — PASS / FAIL / NOT RUN:
-
-## Reviewer notes
-
-<!-- Anything you want the reviewer to focus on. Out-of-scope flags. Open questions. -->
-
--
-
----
-
-By submitting this PR I confirm:
-
-- [ ] I read `CONTRIBUTING.md` before writing this code
-- [ ] I am the author of this code, or it is sourced with provenance and terms compatible with this release
-- [ ] I agree to the [Code of Conduct](../CODE_OF_CONDUCT.md)
+- [ ] I read `CONTRIBUTING.md`, can license this contribution under
+      `PolyForm-Noncommercial-1.0.0`, included provenance for third-party material, used a DCO
+      sign-off, and agree to the Code of Conduct.

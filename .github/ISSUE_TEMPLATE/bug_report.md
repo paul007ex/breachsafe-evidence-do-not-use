@@ -13,11 +13,11 @@ assignees: []
 
 ## Severity
 
-- [ ] **Security vulnerability** — STOP. Do not file a public issue. See [`SECURITY.md`](../../SECURITY.md) for the private disclosure process.
-- [ ] Critical — crashes, produces wrong output, or silently fails
-- [ ] High — misleading output but does not crash
-- [ ] Medium — works but is hard to use or under-documented
-- [ ] Low — cosmetic, minor inconvenience
+- [ ] **Security vulnerability:** STOP. Do not file a public issue. See [`SECURITY.md`](../../SECURITY.md) for the private disclosure process.
+- [ ] Critical: crashes, produces wrong output, or silently fails
+- [ ] High: misleading output but does not crash
+- [ ] Medium: works but is hard to use or under-documented
+- [ ] Low: cosmetic, minor inconvenience
 
 ## Reproduction
 
@@ -48,9 +48,9 @@ assignees: []
 ## Environment
 
 - Version (commit SHA or release tag):
-- Python version (`python --version`):
+- Go version (`go version`):
 - OS and version:
-- Install method: editable source / wheel / container
+- Install method: source build / release binary / container
 
 ## Logs
 

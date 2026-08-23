@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #
-# AI code review (ADVISORY — never blocks). Verbatim, NOT a Jinja template:
+# AI code review is advisory and never blocks. This file is verbatim, not a Jinja template:
 # GitHub Actions `${{ }}` collides with Jinja `{{ }}`, so this file is copied
 # literally. The always-constant owner is hardcoded per the breachsafe-repo
 # design §4.1. It calls the reusable workflow in breachsafe-common so the review

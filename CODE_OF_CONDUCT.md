@@ -1,7 +1,9 @@
-<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<!-- SPDX-FileCopyrightText: Contributor Covenant contributors -->
+<!-- SPDX-FileCopyrightText: 2026 BreachSAFE -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Code of Conduct
 
-This project adopts the [Contributor Covenant Code of Conduct, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/) without modification.
+This project adapts the [Contributor Covenant Code of Conduct, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
 ## 1. Our Pledge
 
@@ -45,4 +47,7 @@ Maintainers will follow the [Contributor Covenant 2.1 Enforcement Guidelines](ht
 
 ## 7. Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1. For answers to common questions, see the FAQ at https://www.contributor-covenant.org/faq.
+This Code of Conduct is adapted from the
+[Contributor Covenant](https://www.contributor-covenant.org), version 2.1. See the
+[Contributor Covenant FAQ](https://www.contributor-covenant.org/faq) for answers to common
+questions.

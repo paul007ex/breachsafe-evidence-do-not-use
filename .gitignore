@@ -1,21 +1,30 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-# Python
+
+# Go build and test output
+/bin/
+/dist/
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Local editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Retired local scaffold caches. Historical tracked source lives only under archive/.
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
-build/
-dist/
-# Environments
-.venv/
-venv/
-# Tooling caches
 .pytest_cache/
 .hypothesis/
 .allure-results/
 .mypy_cache/
 .ruff_cache/
+.import_linter_cache/
 .coverage
 htmlcov/
 coverage.xml
-# OS
-.DS_Store
