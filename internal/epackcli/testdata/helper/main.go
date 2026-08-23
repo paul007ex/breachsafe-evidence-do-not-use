@@ -30,6 +30,10 @@ func main() {
 		_, _ = fmt.Fprintln(os.Stderr, strings.Repeat("diagnostic", 1024))
 		os.Exit(7)
 	}
+	if mode == "stderr-secret-overflow" && os.Args[1] == "build" {
+		_, _ = fmt.Fprint(os.Stderr, mustWorkingDirectory())
+		os.Exit(7)
+	}
 	if mode == "stdout-overflow" && os.Args[1] == "build" {
 		_, _ = fmt.Fprintln(os.Stdout, strings.Repeat("result", 1024))
 		return

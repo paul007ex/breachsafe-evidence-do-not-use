@@ -43,3 +43,14 @@ func redact(value []byte, limit int64, secrets ...string) (string, bool) {
 	}
 	return redacted, false
 }
+
+func boundedDiagnostic(value []byte, limit int64, rawTruncated bool, secrets ...string) (string, bool) {
+	if rawTruncated {
+		const marker = "<truncated>"
+		if int64(len(marker)) > limit {
+			return marker[:int(limit)], true
+		}
+		return marker, true
+	}
+	return redact(value, limit, secrets...)
+}

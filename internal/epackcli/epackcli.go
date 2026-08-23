@@ -298,21 +298,23 @@ func (c *Client) run(ctx context.Context, operation Operation, arguments []strin
 	command.Stdout = stdout
 	command.Stderr = stderr
 	err := command.Run()
-	redactedStdout, stdoutRedactionTruncated := redact(
+	redactedStdout, stdoutDiagnosticTruncated := boundedDiagnostic(
 		stdout.bytes,
 		c.maxStdoutBytes,
+		stdout.truncated,
 		c.redactionValues(arguments)...,
 	)
-	redactedStderr, stderrRedactionTruncated := redact(
+	redactedStderr, stderrDiagnosticTruncated := boundedDiagnostic(
 		stderr.bytes,
 		c.maxStderrBytes,
+		stderr.truncated,
 		c.redactionValues(arguments)...,
 	)
 	diagnostics := Diagnostics{
 		Stdout:          redactedStdout,
 		Stderr:          redactedStderr,
-		StdoutTruncated: stdout.truncated || stdoutRedactionTruncated,
-		StderrTruncated: stderr.truncated || stderrRedactionTruncated,
+		StdoutTruncated: stdoutDiagnosticTruncated,
+		StderrTruncated: stderrDiagnosticTruncated,
 	}
 	output := processOutput{stdout: bytes.Clone(stdout.bytes), diagnostics: diagnostics}
 

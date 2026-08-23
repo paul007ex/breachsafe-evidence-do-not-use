@@ -290,6 +290,7 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 		{mode: "verify-contract", want: CodeProtocol},
 		{mode: "verify-extra-field", want: CodeProtocol},
 		{mode: "stderr-overflow", want: CodeBuild},
+		{mode: "stderr-secret-overflow", want: CodeBuild},
 		{mode: "stdout-overflow", want: CodeOutputLimit},
 		{mode: "stdout-redaction-expansion", want: CodeOutputLimit},
 	} {
@@ -298,8 +299,11 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 			t.Parallel()
 
 			client := newTestClient(t)
-			if test.mode == "stderr-overflow" {
+			if test.mode == "stderr-overflow" || test.mode == "stderr-secret-overflow" {
 				client.maxStderrBytes = 128
+			}
+			if test.mode == "stderr-secret-overflow" {
+				client.maxStderrBytes = 4
 			}
 			if test.mode == "stdout-overflow" {
 				client.maxStdoutBytes = 128
@@ -324,6 +328,10 @@ func TestBuildAndVerifyClassifiesFailuresWithoutErrorTextBranching(t *testing.T)
 			}
 			if test.mode == "stderr-overflow" && !processError.Diagnostics.StderrTruncated {
 				t.Fatal("overflowing stderr was not marked truncated")
+			}
+			if test.mode == "stderr-secret-overflow" &&
+				(processError.Diagnostics.Stderr != "<tru" || !processError.Diagnostics.StderrTruncated) {
+				t.Fatalf("partial secret escaped raw-output truncation: %#v", processError.Diagnostics)
 			}
 			if test.mode == "stdout-overflow" && !processError.Diagnostics.StdoutTruncated {
 				t.Fatal("overflowing stdout was not marked truncated")
